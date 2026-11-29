@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        a {
+            color: #0000EE;
+        }
+
+        a:visited {
+            color: #551A8B;
+        }
+
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:active {
+            border-style: inset;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+
+        .user-info-bar {
+            font-size: 14px;
+            padding: 8px 15px;
+            background: #f5f5f5;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hot-posts {
+            margin: 10px 0;
+        }
+
+        .hot-posts ul {
+            padding-left: 20px;
+        }
+
+        .hot-posts li {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .hot-posts .board-tag {
+            font-size: 12px;
+            color: #666;
+            background: #f0f0f0;
+            padding: 1px 6px;
+            border: 1px solid #ccc;
+            margin-right: 4px;
+        }
+
+        .hot-posts .post-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .empty-tip {
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #ccc;
+            color: #999;
+        }
+
+        .slogan {
+            font-size: 16px;
+            color: #666;
+            margin: 5px 0 15px 0;
+        }
+
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .lang-btn:active {
+            border-style: inset;
+        }
+
+        .category-list {
+            margin: 10px 0;
+        }
+
+        .category-item {
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+        }
+
+        .category-name {
+            display: block;
+            padding: 8px 15px;
+            background: #f0f0f0;
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 1px solid #ccc;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .category-name:hover {
+            background: #e8e8e8;
+        }
+
+        .category-name .icon {
+            margin-right: 8px;
+        }
+
+        .category-name .count {
+            font-size: 12px;
+            color: #666;
+            font-weight: normal;
+            margin-left: 10px;
+        }
+
+        .sub-board-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 15px;
+        }
+
+        .sub-board-item {
+            padding: 4px 14px;
+            border: 1px solid #ddd;
+            text-decoration: none;
+            color: #000;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        .sub-board-item:hover {
+            background: #f0f0f0;
+            border-color: #999;
+        }
+
+        .sub-board-item .icon {
+            margin-right: 4px;
+        }
+
+        .sub-board-item .post-count {
+            font-size: 11px;
+            color: #999;
+            margin-left: 4px;
+        }
+
+        .slogan-section {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .slogan-section .hide-link {
+            font-size: 13px;
+            color: #999;
+            text-decoration: none;
+            margin-left: 12px;
+            cursor: pointer;
+        }
+
+        .slogan-section .hide-link:hover {
+            color: #cc0000;
+            text-decoration: underline;
+        }
+
+        .slogan-section .slogan-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .slogan-section .slogan-header h2 {
+            margin: 0;
+        }
+
+        .slogan-section .slogan-header .hide-link {
+            font-size: 13px;
+            color: #999;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .slogan-section .slogan-header .hide-link:hover {
+            color: #cc0000;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 用户状态栏 ===== -->
+    <div class="user-info-bar" id="userStatusBar">
+        <span id="userStatusText">👤 未登录</span>
+        <span id="userStatusActions">
+            <a href="login.html" id="statusLogin">登录</a> |
+            <a href="register.html" id="statusRegister">注册</a> |
+            <a href="#" id="statusAnonymous" onclick="handleAnonymousLogin(event)">🔒 匿名登录</a>
+        </span>
+    </div>
+
+    <!-- ===== 品牌声明 ===== -->
+    <div id="sloganSection" class="slogan-section">
+        <div class="slogan-header">
+            <h2 id="whatIs">What is 5vch?</h2>
+            <a href="#" class="hide-link" onclick="hideSlogan(event)" id="hideSloganLink">不再显示</a>
+        </div>
+        <p class="slogan" id="sloganText">一个关于动画、游戏与迷因的异步聊天室</p>
+    </div>
+    <hr id="sloganHr">
+
+    <!-- ===== 热门帖子 ===== -->
+    <div id="hotPostsSection">
+        <h3 id="hotPostsTitle">🔥 热门帖子</h3>
+        <div id="hotPostsList" class="hot-posts">
+            <!-- 由 JavaScript 渲染 -->
+        </div>
+    </div>
+    <hr id="hotPostsHr">
+
+    <!-- ===== 分类列表 ===== -->
+    <div id="boardsSection">
+        <h2 id="boardsTitle">所有版块</h2>
+        <div id="categoryList" class="category-list">
+            <!-- 由 JavaScript 渲染 -->
+        </div>
+    </div>
+    <br>
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="about.html" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="rules.html" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="contact.html" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'whatIs': 'What is 5vch?',
+                'slogan': '一个关于动画、游戏与迷因的异步聊天室',
+                'hotPosts': '🔥 热门帖子',
+                'boards': '所有版块',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全',
+                'login': '登录',
+                'anonymousLogin': '🔒 匿名登录',
+                'anonymousLoginSuccess': '已作为匿名用户登录',
+                'anonymousTemp': '(临时)',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'statusLoggedIn': '已登录',
+                'statusLoggedOut': '未登录',
+                'noHotPosts': '还没有热门帖子，快来发布第一个吧！',
+                'noBoards': '暂无版块',
+                'topics': '个主题',
+                'replies': '回复',
+                'views': '浏览',
+                'likes': '点赞',
+                'home': '首页',
+                'board': '版块',
+                'hideSlogan': '不再显示',
+                'sloganHidden': '品牌声明已隐藏',
+                'saveSuccess': '设置已保存'
+            },
+            'en': {
+                'siteName': '5vch',
+                'whatIs': "What is 5vch?",
+                'slogan': 'An asynchronous chatroom about anime, games & memes',
+                'hotPosts': '🔥 Hot Posts',
+                'boards': 'All Boards',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety',
+                'login': 'Login',
+                'register': 'Register',
+                'anonymousLogin': '🔒 Anonymous Login',
+                'anonymousLoginSuccess': 'Logged in as anonymous user',
+                'anonymousTemp': '(temp)',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'statusLoggedIn': 'Logged in',
+                'statusLoggedOut': 'Not logged in',
+                'noHotPosts': 'No hot posts yet. Be the first to create one!',
+                'noBoards': 'No boards available',
+                'topics': 'topics',
+                'replies': 'replies',
+                'views': 'views',
+                'likes': 'likes',
+                'home': 'Home',
+                'board': 'Board',
+                'hideSlogan': 'Hide',
+                'sloganHidden': 'Brand statement hidden',
+                'saveSuccess': 'Settings saved'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = text;
+            } else {
+                console.warn('⚠️ 元素不存在:', id);
+            }
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) {
+                langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal';
+            }
+            if (langEn) {
+                langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal';
+            }
+
+            safeSetText('siteName', _('siteName'));
+            safeSetText('langBtn', _('langBtn'));
+            safeSetText('whatIs', _('whatIs'));
+            safeSetText('sloganText', _('slogan'));
+            safeSetText('hotPostsTitle', _('hotPosts'));
+            safeSetText('boardsTitle', _('boards'));
+            safeSetText('aboutLink', _('about'));
+            safeSetText('rulesLink', _('rules'));
+            safeSetText('contactLink', _('contact'));
+            safeSetText('aiNotice', _('aiNotice'));
+            safeSetText('hideSloganLink', _('hideSlogan'));
+
+            renderUserNav();
+            updateUserStatusUI();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUsername() {
+            const user = getCurrentUser();
+            return user && user.loggedIn ? user.username : null;
+        }
+
+        async function handleAnonymousLogin(event) {
+            if (event) event.preventDefault();
+
+            const result = await DB.anonymousLogin();
+            if (result.success) {
+                showToast('✅ ' + result.message, 'success');
+                renderUserNav();
+                updateUserStatusUI();
+                // 刷新页面内容
+                await renderCategories();
+                await renderHotPosts();
+            } else {
+                showToast('❌ ' + result.message, 'error');
+            }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            const isAnon = user && user.anonymous;
+            const displayName = isAnon ? '👤 ' + user.username : (user ? user.username : '');
+
+            if (user && user.loggedIn) {
+                nav.innerHTML = `
+            <span style="font-size:14px;">${isAnon ? '👤' : '👋'} ${_('welcome')}，<b>${displayName}</b>${isAnon ? ' <span style="font-size:11px;color:#999;">(临时)</span>' : ''}</span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="user.html">${_('myHomepage')}</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+        `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        function updateUserStatusUI() {
+            const user = getCurrentUser();
+            const statusText = document.getElementById('userStatusText');
+            const statusActions = document.getElementById('userStatusActions');
+            const isAnon = user && user.anonymous;
+            const displayName = isAnon ? '👤 ' + user.username : (user ? user.username : '');
+
+            if (statusText) {
+                statusText.innerHTML = user && user.loggedIn ?
+                    (isAnon ?
+                        `👤 ${_('statusLoggedIn')}：<b>${displayName}</b> <span style="font-size:11px;color:#999;">(临时)</span>` :
+                        `👤 ${_('statusLoggedIn')}：<b>${displayName}</b>`) :
+                    `👤 ${_('statusLoggedOut')}`;
+            }
+
+            if (statusActions) {
+                if (user && user.loggedIn) {
+                    statusActions.innerHTML = `
+                <a href="user.html">${_('myHomepage')}</a> | 
+                <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+            `;
+                } else {
+                    statusActions.innerHTML = `
+                <a href="login.html">${_('login')}</a> | 
+                <a href="register.html">${_('register')}</a> | 
+                <a href="#" onclick="handleAnonymousLogin(event)">🔒 匿名登录</a>
+            `;
+                }
+            }
+        }
+
+        function getCurrentUser() {
+            try {
+                // 检查是否为匿名用户
+                const anonData = sessionStorage.getItem('5vch_anonymous');
+                if (anonData) {
+                    const anon = JSON.parse(anonData);
+                    if (anon && anon.loggedIn) {
+                        return anon;
+                    }
+                }
+
+                const data = localStorage.getItem('5vch_user');
+                if (!data) return null;
+                const user = JSON.parse(data);
+                if (user && user.loggedIn && user.username) {
+                    return user;
+                }
+                return null;
+            } catch { return null; }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                // 清除匿名用户
+                sessionStorage.removeItem('5vch_anonymous');
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  设置管理
+        // ============================================================
+
+        const SETTINGS_KEY = '5vch_user_settings';
+
+        const DEFAULT_SETTINGS = {
+            showSlogan: true,
+            showHotPosts: true,
+            showBoards: true,
+            showTopics: true,
+            showReplies: true,
+            showLikes: true,
+            showFollowStats: true
+        };
+
+        function getLocalSettings() {
+            try {
+                const data = localStorage.getItem(SETTINGS_KEY);
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    return { ...DEFAULT_SETTINGS, ...parsed };
+                }
+            } catch (e) { /* 忽略 */ }
+            return null;
+        }
+
+        // 保存本地设置
+        function saveLocalSettings(settings) {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        // 获取当前设置（优先从云端获取，如果失败则使用本地缓存）
+        async function getUserSettings() {
+            const username = getCurrentUsername();
+            let settings = { ...DEFAULT_SETTINGS };
+            let fromCloud = false;
+
+            // 先读取本地缓存作为默认值
+            const local = getLocalSettings();
+            if (local) {
+                settings = local;
+            }
+
+            // 如果已登录，尝试从云端获取最新设置
+            if (username) {
+                try {
+                    const result = await DB.get(username);
+                    if (result && result.success !== false && result.profileSettings) {
+                        // 云端有数据，使用云端数据
+                        settings = { ...DEFAULT_SETTINGS, ...result.profileSettings };
+                        // 同步到本地缓存
+                        saveLocalSettings(settings);
+                        fromCloud = true;
+                        console.log('☁️ 从云端加载设置:', settings);
+                    } else {
+                        console.log('📁 云端无数据，使用本地缓存:', settings);
+                    }
+                } catch (e) {
+                    console.warn('从云端获取设置失败，使用本地缓存:', e);
+                }
+            } else {
+                console.log('📁 未登录，使用本地缓存:', settings);
+            }
+
+            return { settings, fromCloud };
+        }
+
+        // 保存设置到云端（同时更新本地缓存）
+        async function saveSettingToCloud(key, value) {
+            const username = getCurrentUsername();
+
+            // 先读取当前设置
+            const currentSettings = getLocalSettings() || { ...DEFAULT_SETTINGS };
+            currentSettings[key] = value;
+
+            // 始终更新本地缓存
+            saveLocalSettings(currentSettings);
+
+            // 如果已登录，同步到云端
+            if (username) {
+                console.log('☁️ 已登录，尝试保存到云端，用户名:', username);
+
+                try {
+                    // 先获取云端最新数据（避免覆盖其他设置）
+                    const userResult = await DB.get(username);
+                    let cloudSettings = { ...DEFAULT_SETTINGS };
+                    if (userResult && userResult.success !== false && userResult.profileSettings) {
+                        cloudSettings = { ...DEFAULT_SETTINGS, ...userResult.profileSettings };
+                    }
+
+                    // 更新单个设置
+                    cloudSettings[key] = value;
+
+                    // 保存到云端
+                    console.log('📤 保存设置到云端:', cloudSettings);
+                    const updateResult = await DB.put(username, { profileSettings: cloudSettings });
+                    console.log('📥 云端响应:', updateResult);
+
+                    if (updateResult && updateResult.success !== false) {
+                        // 云端保存成功，更新本地缓存
+                        saveLocalSettings(cloudSettings);
+                        return { success: true, fromCloud: true };
+                    } else {
+                        console.warn('⚠️ 云端保存失败，但本地已保存');
+                        return { success: true, fromCloud: false };
+                    }
+                } catch (e) {
+                    console.error('❌ 保存设置异常:', e);
+                    return { success: true, fromCloud: false };
+                }
+            } else {
+                console.log('📁 未登录，仅保存到本地');
+                return { success: true, fromCloud: false };
+            }
+        }
+
+        // ============================================================
+        //  隐藏品牌声明
+        // ============================================================
+
+        async function hideSlogan(event) {
+            if (event) event.preventDefault();
+
+            console.log('🔄 点击"不再显示"');
+            const result = await saveSettingToCloud('showSlogan', false);
+            console.log('📊 保存结果:', result);
+
+            if (result.success) {
+                // 立即隐藏
+                document.getElementById('sloganSection').style.display = 'none';
+                document.getElementById('sloganHr').style.display = 'none';
+                showToast(_('sloganHidden'), 'success');
+            } else {
+                showToast('保存设置失败，请稍后重试', 'error');
+            }
+        }
+
+        // ============================================================
+        //  应用显示设置
+        // ============================================================
+
+        async function applyDisplaySettings() {
+            const { settings, fromCloud } = await getUserSettings();
+            console.log('📋 应用显示设置:', settings, '来源:', fromCloud ? '云端' : '本地');
+
+            const sloganSection = document.getElementById('sloganSection');
+            const sloganHr = document.getElementById('sloganHr');
+            if (sloganSection) {
+                sloganSection.style.display = settings.showSlogan ? '' : 'none';
+            }
+            if (sloganHr) {
+                sloganHr.style.display = settings.showSlogan ? '' : 'none';
+            }
+
+            const hotPostsSection = document.getElementById('hotPostsSection');
+            const hotPostsHr = document.getElementById('hotPostsHr');
+            if (hotPostsSection) {
+                hotPostsSection.style.display = settings.showHotPosts ? '' : 'none';
+            }
+            if (hotPostsHr) {
+                hotPostsHr.style.display = settings.showHotPosts ? '' : 'none';
+            }
+
+            const boardsSection = document.getElementById('boardsSection');
+            if (boardsSection) {
+                boardsSection.style.display = settings.showBoards ? '' : 'none';
+            }
+        }
+
+        // ============================================================
+        //  热门帖子
+        // ============================================================
+
+        async function renderHotPosts() {
+            const container = document.getElementById('hotPostsList');
+            if (!container) return;
+
+            try {
+                let allPosts = [];
+                for (const board of ALL_BOARDS) {
+                    const posts = getBoardPosts(board.id);
+                    if (posts && posts.length > 0) {
+                        posts.forEach(post => {
+                            allPosts.push({
+                                ...post,
+                                boardId: board.id,
+                                boardName: board.name,
+                                boardIcon: board.icon,
+                                categoryId: board.categoryId,
+                                categoryName: board.categoryName
+                            });
+                        });
+                    }
+                }
+
+                allPosts.sort((a, b) => (b.replies || 0) - (a.replies || 0));
+                const hotPosts = allPosts.slice(0, 5);
+
+                if (hotPosts.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">' + _('noHotPosts') + '</div>';
+                    return;
+                }
+
+                let html = '<ul>';
+                hotPosts.forEach(post => {
+                    const dateStr = formatDate(post.timestamp);
+                    html += `
+                        <li>
+                            <span class="board-tag">${post.boardIcon || '📁'} ${post.boardName || ''}</span>
+                            <a href="post_detail.html?board=${post.boardId}&id=${post.id}">
+                                ${post.title}
+                            </a>
+                            <span class="post-meta">
+                                💬 ${post.replies || 0} ${_('replies')} &nbsp;|&nbsp;
+                                👁 ${post.views || 0} ${_('views')} &nbsp;|&nbsp;
+                                ❤️ ${post.likes || 0} ${_('likes')}
+                                &nbsp;|&nbsp; ${dateStr}
+                            </span>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                container.innerHTML = html;
+
+            } catch (error) {
+                console.error('加载热门帖子失败:', error);
+                container.innerHTML = '<div class="empty-tip">加载热门帖子失败</div>';
+            }
+        }
+
+        // ============================================================
+        //  工具
+        // ============================================================
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0') + ' ' +
+                String(date.getHours()).padStart(2, '0') + ':' +
+                String(date.getMinutes()).padStart(2, '0');
+        }
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+
+        async function renderCategories() {
+            const container = document.getElementById('categoryList');
+            if (!container) return;
+
+            try {
+                let categories = await DB.getCategories();
+
+                if (categories && !Array.isArray(categories)) {
+                    categories = Object.values(categories);
+                }
+
+                if (!categories || categories.length === 0) {
+                    console.warn('API 返回空数据，使用本地分类数据');
+                    categories = getLocalCategories ? getLocalCategories() : getCategories();
+                }
+
+                const stats = getCategoryStats();
+                const boardStats = getAllBoardsStats();
+
+                let html = '';
+                const categoryArray = Array.isArray(categories) ? categories : Object.values(categories);
+
+                categoryArray.forEach(cat => {
+                    const stat = stats[cat.id] || { total: 0, boardCount: 0 };
+
+                    html += `
+                    <div class="category-item">
+                        <a href="board.html?category=${cat.id}" class="category-name">
+                            <span class="icon">${cat.icon || '📁'}</span>
+                            ${cat.name || cat.id}
+                            <span class="count">${stat.total} ${_('topics')} · ${stat.boardCount} ${_('boards')}</span>
+                        </a>
+                        <div class="sub-board-list">
+                `;
+
+                    const boards = cat.boards || [];
+                    boards.forEach(board => {
+                        const boardStat = boardStats[board.id] || { total: 0 };
+                        html += `
+                        <a href="board.html?category=${cat.id}&board=${board.id}" class="sub-board-item">
+                            <span class="icon">${board.icon || '📄'}</span>
+                            ${board.name || board.id}
+                            <span class="post-count">${boardStat.total}</span>
+                        </a>
+                    `;
+                    });
+
+                    html += `
+                        </div>
+                    </div>
+                `;
+                });
+
+                container.innerHTML = html || '<div class="empty-tip">' + _('noBoards') + '</div>';
+            } catch (error) {
+                console.error('渲染分类失败:', error);
+                try {
+                    const localCategories = getLocalCategories ? getLocalCategories() : getCategories();
+                    if (localCategories && localCategories.length > 0) {
+                        renderCategoriesWithData(localCategories);
+                        return;
+                    }
+                } catch (e) {
+                    console.error('本地数据也失败了:', e);
+                }
+                container.innerHTML = '<div class="empty-tip">加载分类失败: ' + error.message + '</div>';
+            }
+        }
+
+        function renderCategoriesWithData(categories) {
+            const container = document.getElementById('categoryList');
+            if (!container) return;
+
+            const stats = getCategoryStats();
+            const boardStats = getAllBoardsStats();
+
+            let html = '';
+            categories.forEach(cat => {
+                const stat = stats[cat.id] || { total: 0, boardCount: 0 };
+                html += `
+                <div class="category-item">
+                    <a href="board.html?category=${cat.id}" class="category-name">
+                        <span class="icon">${cat.icon || '📁'}</span>
+                        ${cat.name || cat.id}
+                        <span class="count">${stat.total} ${_('topics')} · ${stat.boardCount} ${_('boards')}</span>
+                    </a>
+                    <div class="sub-board-list">
+            `;
+                const boards = cat.boards || [];
+                boards.forEach(board => {
+                    const boardStat = boardStats[board.id] || { total: 0 };
+                    html += `
+                    <a href="board.html?category=${cat.id}&board=${board.id}" class="sub-board-item">
+                        <span class="icon">${board.icon || '📄'}</span>
+                        ${board.name || board.id}
+                        <span class="post-count">${boardStat.total}</span>
+                    </a>
+                `;
+                });
+                html += `
+                    </div>
+                </div>
+            `;
+            });
+            container.innerHTML = html || '<div class="empty-tip">' + _('noBoards') + '</div>';
+        }
+
+        window.onload = async function () {
+            try {
+                console.log('🚀 首页初始化开始...');
+
+                applyTranslation();
+                console.log('✅ 翻译应用完成');
+
+                updateUserStatusUI();
+                console.log('✅ 用户状态更新完成');
+
+                // 先应用显示设置（从本地缓存或云端加载）
+                await applyDisplaySettings();
+                console.log('✅ 显示设置应用完成');
+
+                // 渲染内容
+                await renderCategories();
+                console.log('✅ 分类列表渲染完成');
+
+                await renderHotPosts();
+                console.log('✅ 热门帖子渲染完成');
+
+                document.addEventListener('click', function (e) {
+                    const menu = document.getElementById('langMenu');
+                    const btn = e.target.closest('button');
+                    if (btn && btn.id === 'langBtn') return;
+                    if (menu && !menu.contains(e.target)) {
+                        menu.style.display = 'none';
+                    }
+                });
+
+                console.log('✅ 首页加载完成');
+
+            } catch (error) {
+                console.error('❌ 初始化失败:', error);
+                showToast('❌ 页面加载失败：' + error.message, 'error');
+            }
+        };
+    </script>
+</body>
+
+</html>

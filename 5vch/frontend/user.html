@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 用户主页</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        a {
+            color: #0000EE;
+        }
+
+        a:visited {
+            color: #551A8B;
+        }
+
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:active {
+            border-style: inset;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            background: #f9f9;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+
+        .avatar {
+            font-size: 80px;
+            border: 2px solid #000;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            object-fit: cover;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0;
+        }
+
+        .stat-box {
+            font-size: 14px;
+            text-align: left;
+            display: inline-block;
+        }
+
+        .stat-box div {
+            margin: 3px 0;
+        }
+
+        .empty-tip {
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #ccc;
+            color: #999;
+        }
+
+        .post-item {
+            padding: 8px 12px;
+        }
+
+        .post-item .title {
+            font-size: 15px;
+        }
+
+        .post-item .meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 0;
+            margin: 10px 0;
+            border-bottom: 1px solid #ccc;
+            flex-wrap: wrap;
+        }
+
+        .tab-nav a {
+            padding: 6px 16px;
+            text-decoration: none;
+            color: #666;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            background: #f5f5f5;
+            margin-right: 3px;
+        }
+
+        .tab-nav a.active {
+            background: #fff;
+            font-weight: bold;
+            color: #000;
+            border-bottom: 1px solid #fff;
+            margin-bottom: -1px;
+        }
+
+        .tab-nav a:hover {
+            background: #eee;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .pagination a {
+            padding: 3px 8px;
+            border: 1px solid #ccc;
+            text-decoration: none;
+        }
+
+        .pagination a:hover {
+            background: #eee;
+        }
+
+        .pagination .current {
+            background: #000;
+            color: #fff;
+            padding: 3px 8px;
+            border: 1px solid #000;
+        }
+
+        .follow-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .follow-btn:active {
+            border-style: inset;
+        }
+
+        .follow-btn.following {
+            background: #d0d0d0;
+            border-color: #999;
+        }
+
+        .follow-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .follow-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .follow-stats span {
+            cursor: pointer;
+            text-decoration: underline;
+            color: #0000EE;
+        }
+
+        .follow-stats span:hover {
+            color: #cc0000;
+        }
+
+        .user-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .user-list table {
+            width: 100%;
+        }
+
+        .user-list td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-list a {
+            text-decoration: none;
+            color: #0000EE;
+        }
+
+        .user-list a:hover {
+            color: #cc0000;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border: 2px solid #000;
+            padding: 20px;
+            max-width: 420px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+        }
+
+        .modal-box .close-btn {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .modal-box .close-btn:hover {
+            color: #cc0000;
+        }
+
+        .board-tag {
+            font-size: 11px;
+            color: #666;
+            background: #f0f0f0;
+            padding: 1px 6px;
+            border: 1px solid #ccc;
+            margin-right: 4px;
+        }
+
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .lang-btn:active {
+            border-style: inset;
+        }
+
+        .uid-display {
+            font-family: monospace;
+            background: #f0f0f0;
+            padding: 1px 6;
+            border: 1px solid #ccc;
+        }
+
+        .preview-avatar {
+            font-size: 48px;
+            margin: 6px 0;
+            width: 80px;
+            height: 80px;
+            border: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            overflow: hidden;
+        }
+
+        .preview-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .upload-row {
+            margin: 10px 0;
+            padding: 8px;
+            border: 1px dashed #aaa;
+        }
+
+        .action-btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .action-btn-row button {
+            width: 80%;
+            min-width: 120px;
+        }
+
+        .avatar-preview-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 8px 0;
+        }
+
+        .avatar-preview-container .preview-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .reply-content-preview {
+            color: #333;
+            font-size: 13px;
+            margin-top: 2px;
+            padding-left: 4px;
+            border-left: 2px solid #ccc;
+            padding-left: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="userLabel">用户主页</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <b id="userBreadcrumb">用户主页</b>
+    </div>
+    <hr>
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+    <!-- ===== 用户信息 ===== -->
+    <table border="1" cellpadding="15" width="100%">
+        <tr>
+            <td width="25%" valign="top" style="background:#f5f5f5; text-align:center;">
+                <div class="avatar" id="avatarShow">👤</div>
+                <br>
+                <b id="userDisplayName" style="font-size:18px;">用户名</b><br>
+                <span style="font-size:13px; color:#666;"><span id="uidLabel">UID</span>: <span id="userUID"
+                        class="uid-display">----</span></span>
+                <br><br>
+                <div class="follow-stats">
+                    <span onclick="showFollowList('following')" id="followingCount">0 关注</span>
+                    <span onclick="showFollowList('followers')" id="followerCount">0 粉丝</span>
+                </div>
+                <div id="followBtnContainer" style="margin: 10px 0; display:none;">
+                    <button class="follow-btn" id="followBtn" onclick="handleFollow()">关注</button>
+                </div>
+                <br>
+                <div class="stat-box">
+                    <div><span id="regDateLabel">注册时间</span>：<span id="userRegDate">----</span></div>
+                    <div><span id="lastLoginLabel">最后登录</span>：<span id="userLastLogin">----</span></div>
+                    <div><span id="postCountLabel">帖子总数</span>：<span id="userPostCount">0</span></div>
+                    <div><span id="replyCountLabel">回复总数</span>：<span id="userReplyCount">0</span></div>
+                    <div><span id="likeCountLabel">获得点赞</span>：<span id="userLikeCount">0</span></div>
+                </div>
+                <br><br>
+                <!-- ===== 按钮区域 ===== -->
+                <div class="action-btn-row">
+                    <button onclick="openSettingsModal()" id="editProfileBtn">📝 更改用户信息</button>
+                    <button onclick="goToOptions()" id="settingsBtn">⚙️ 用户设置</button>
+                    <button onclick="logoutUser()" id="logoutBtn">🚪 退出登录</button>
+                </div>
+            </td>
+            <td valign="top">
+                <div class="tab-nav">
+                    <a href="#" class="active" onclick="switchTab('topics', event)" id="tabTopics">📝 发布的主题</a>
+                    <a href="#" onclick="switchTab('replies', event)" id="tabReplies">💬 最近的回复</a>
+                    <a href="#" onclick="switchTab('likes', event)" id="tabLikes">❤️ 点赞的帖子</a>
+                </div>
+                <div id="tabTopicsContent" class="tab-content active">
+                    <div id="userTopicsList"></div>
+                </div>
+                <div id="tabRepliesContent" class="tab-content">
+                    <div id="userRepliesList"></div>
+                </div>
+                <div id="tabLikesContent" class="tab-content">
+                    <div id="userLikesList"></div>
+                </div>
+                <div id="pagination" class="pagination" style="margin-top:15px;"></div>
+            </td>
+        </tr>
+    </table>
+    <br>
+    <hr>
+    <!-- ===== 关注列表弹窗 ===== -->
+    <div id="followModal" class="modal-overlay" onclick="if(event.target===this) closeFollowModal()">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeFollowModal()">✕</button>
+            <h3 id="modalTitle">关注列表</h3>
+            <div id="modalContent" class="user-list"></div>
+        </div>
+    </div>
+    <!-- ===== 设置弹窗（更改用户信息） ===== -->
+    <div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeSettingsModal()">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeSettingsModal()">✕</button>
+            <h3 id="settingsTitle">📝 更改用户信息</h3>
+            <div style="margin:10px 0;">
+                <h4>修改头像</h4>
+                <!-- 头像预览 -->
+                <div class="avatar-preview-container">
+                    <span class="preview-label">当前预览：</span>
+                    <div class="preview-avatar" id="previewAvatar">👤</div>
+                </div>
+                <!-- 图片上传区域 -->
+                <div class="upload-row">
+                    <p style="font-size:13px; color:#666; margin:0 0 8px 0;">
+                        📌 头像要求：必须是 <strong>1:1</strong> 正方形图片（宽高相等）
+                    </p>
+                    <input type="file" id="avatarFileInput" accept="image/jpeg,image/png,image/gif,image/webp"
+                        style="margin:8px 0; display:block;">
+                    <button onclick="uploadAvatarImg()" style="margin-top:5px;">📤 上传图片头像</button>
+                    <span id="uploadStatus" style="font-size:12px; color:#666; margin-left:10px;"></span>
+                </div>
+                <!-- Emoji兼容输入 -->
+                <div style="margin:8px 0;">
+                    <label>或输入Emoji头像：</label>
+                    <input type="text" id="newAvatarInput" placeholder="如 🧑‍🎮" style="width:220px;padding:4px;"
+                        oninput="updateAvatarPreview()">
+                    <button onclick="saveEmojiAvatar()" style="margin-left:8px;">✅ 使用Emoji</button>
+                </div>
+                <div style="margin:8px 0;">
+                    <label>修改用户名：</label>
+                    <input type="text" id="newUsernameInput" placeholder="3-16位字母数字下划线"
+                        style="width:220px;padding:4px;">
+                </div>
+                <button onclick="saveProfileInfo()" style="margin-top:5px;">💾 保存资料修改</button>
+            </div>
+            <hr>
+            <div style="font-size:13px; color:#666; text-align:center; margin-top:10px;">
+                💡 更多系统设置（显示设置等）请点击「用户设置」按钮
+            </div>
+        </div>
+    </div>
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="/about" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="/rules" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="/contact" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+    <script>
+        // ============================================================
+        //  独立语言包（扩展）
+        // ============================================================
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'userLabel': '用户主页',
+                'userBreadcrumb': '用户主页',
+                'home': '首页',
+                'uid': 'UID',
+                'regDate': '注册时间',
+                'lastLogin': '最后登录',
+                'postCount': '帖子总数',
+                'replyCount': '回复总数',
+                'likeCount': '获得点赞',
+                'logout': '退出登录',
+                'tabTopics': '📝 发布的主题',
+                'tabReplies': '💬 最近的回复',
+                'tabLikes': '❤️ 点赞的帖子',
+                'noTopics': '还没有发布过主题',
+                'noReplies': '还没有回复过',
+                'noLikes': '还没有点赞过任何帖子',
+                'replies': '回复',
+                'views': '浏览',
+                'likes': '点赞',
+                'inPost': '在',
+                'said': '中说',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全',
+                'anonymousUser': '匿名用户',
+                'previous': '上一页',
+                'next': '下一页',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'post': '帖子',
+                'postedBy': '作者',
+                'settingsTitle': '📝 更改用户信息',
+                'editProfileBtn': '📝 更改用户信息',
+                'settingsBtn': '⚙️ 用户设置',
+                'saveProfile': '保存资料修改',
+                'onlySelfEdit': '仅可修改自己的资料',
+                'usernameRule': '用户名仅支持3-16位字母、数字、下划线',
+                'usernameExist': '该用户名已被占用',
+                'editSuccess': '资料修改成功，页面即将刷新',
+                'noEditData': '未填写任何修改内容',
+                'followListTitle': '关注列表',
+                'followerListTitle': '粉丝列表',
+                'noFollowing': '还没有关注任何人',
+                'noFollower': '还没有粉丝',
+                'uploadSuccess': '头像上传成功',
+                'uploadFail': '图片上传失败',
+                'avatarNotSquare': '❌ 头像必须是1:1正方形图片（宽高相等）',
+                'avatarSizeError': '❌ 图片尺寸过大，请上传小于5MB的图片',
+                'replyTo': '回复了',
+                'inTopic': '在主题'
+            },
+            'en': {
+                'siteName': '5vch',
+                'userLabel': 'User Homepage',
+                'userBreadcrumb': 'User Homepage',
+                'home': 'Home',
+                'uid': 'UID',
+                'regDate': 'Registered',
+                'lastLogin': 'Last Login',
+                'postCount': 'Total Posts',
+                'replyCount': 'Total Replies',
+                'likeCount': 'Likes Received',
+                'logout': 'Logout',
+                'tabTopics': '📝 Published Topics',
+                'tabReplies': '💬 Recent Replies',
+                'tabLikes': '❤️ Liked Posts',
+                'noTopics': 'No topics published yet',
+                'noReplies': 'No replies yet',
+                'noLikes': 'No liked posts yet',
+                'replies': 'replies',
+                'views': 'views',
+                'likes': 'likes',
+                'inPost': 'in',
+                'said': 'said',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety',
+                'anonymousUser': 'Anonymous',
+                'previous': 'Previous',
+                'next': 'Next',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'post': 'Post',
+                'postedBy': 'Author',
+                'settingsTitle': '📝 Edit Profile',
+                'editProfileBtn': '📝 Edit Profile',
+                'settingsBtn': '⚙️ User Settings',
+                'saveProfile': 'Save Profile Changes',
+                'onlySelfEdit': 'You can only edit your own profile',
+                'usernameRule': 'Username: 3-16 letters, numbers, underscores only',
+                'usernameExist': 'Username already taken',
+                'editSuccess': 'Profile updated, page refreshing',
+                'noEditData': 'No changes filled in',
+                'followListTitle': 'Following List',
+                'followerListTitle': 'Follower List',
+                'noFollowing': 'Not following anyone',
+                'noFollower': 'No followers yet',
+                'uploadSuccess': 'Avatar upload success',
+                'uploadFail': 'Avatar upload failed',
+                'avatarNotSquare': '❌ Avatar must be a 1:1 square image (width = height)',
+                'avatarSizeError': '❌ Image too large, please upload less than 5MB',
+                'replyTo': 'replied to',
+                'inTopic': 'in topic'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) {
+                langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal';
+            }
+            if (langEn) {
+                langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal';
+            }
+
+            document.getElementById('siteName').textContent = _('siteName');
+            document.getElementById('userLabel').textContent = _('userLabel');
+            document.getElementById('userBreadcrumb').textContent = _('userBreadcrumb');
+            document.getElementById('homeLink').textContent = _('home');
+            document.getElementById('uidLabel').textContent = _('uid');
+            document.getElementById('regDateLabel').textContent = _('regDate');
+            document.getElementById('lastLoginLabel').textContent = _('lastLogin');
+            document.getElementById('postCountLabel').textContent = _('postCount');
+            document.getElementById('replyCountLabel').textContent = _('replyCount');
+            document.getElementById('likeCountLabel').textContent = _('likeCount');
+            document.getElementById('logoutBtn').textContent = _('logout');
+            document.getElementById('tabTopics').textContent = _('tabTopics');
+            document.getElementById('tabReplies').textContent = _('tabReplies');
+            document.getElementById('tabLikes').textContent = _('tabLikes');
+            document.getElementById('aboutLink').textContent = _('about');
+            document.getElementById('rulesLink').textContent = _('rules');
+            document.getElementById('contactLink').textContent = _('contact');
+            document.getElementById('aiNotice').textContent = _('aiNotice');
+            document.getElementById('langBtn').textContent = _('langBtn');
+            document.getElementById('settingsTitle').textContent = _('settingsTitle');
+            document.getElementById('editProfileBtn').textContent = _('editProfileBtn');
+            document.getElementById('settingsBtn').textContent = _('settingsBtn');
+            renderUserNav();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+        function getCurrentUser() {
+            try {
+                const anonData = sessionStorage.getItem('5vch_anonymous');
+                if (anonData) {
+                    const anon = JSON.parse(anonData);
+                    if (anon && anon.loggedIn) {
+                        return anon;
+                    }
+                }
+                const data = localStorage.getItem('5vch_user');
+                if (!data) return null;
+                const user = JSON.parse(data);
+                if (user && user.loggedIn && user.username) {
+                    return user;
+                }
+                return null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            const avatar = user && user.avatar ? user.avatar : '👤';
+
+            if (user && user.loggedIn) {
+                const isAnon = user.anonymous || false;
+                const displayName = isAnon ? '👤 ' + user.username : user.username;
+                nav.innerHTML = `
+                    <span style="font-size:14px;">
+                        <span style="font-size:18px;">${avatar}</span>
+                        ${_('welcome')}，<b>${displayName}</b>${isAnon ? ' <span style="font-size:11px;color:#999;">(临时)</span>' : ''}
+                    </span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                sessionStorage.removeItem('5vch_anonymous');
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  跳转到用户设置页面
+        // ============================================================
+        function goToOptions() {
+            const currentUser = getCurrentUser();
+            if (!currentUser || !currentUser.loggedIn) {
+                showToast('请先登录', 'error');
+                return;
+            }
+            window.location.href = 'options.html';
+        }
+
+        // ============================================================
+        //  头像上传核心函数（含1:1检查）
+        // ============================================================
+        async function uploadAvatarImg() {
+            const currentLoginUser = getCurrentUser();
+            if (!currentLoginUser || currentLoginUser.username !== targetUsername) {
+                showToast(_('onlySelfEdit'), 'error');
+                return;
+            }
+
+            const fileInput = document.getElementById('avatarFileInput');
+            const file = fileInput.files[0];
+            const statusEl = document.getElementById('uploadStatus');
+
+            if (!file) {
+                showToast('请选择图片文件', 'error');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast(_('avatarSizeError'), 'error');
+                return;
+            }
+
+            statusEl.textContent = '⏳ 检查图片格式...';
+
+            const isSquare = await checkImageIsSquare(file);
+            if (!isSquare) {
+                statusEl.textContent = '❌ 图片不是1:1';
+                showToast(_('avatarNotSquare'), 'error');
+                return;
+            }
+
+            statusEl.textContent = '✅ 图片格式正确，上传中...';
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            try {
+                const res = await fetch(`${API_URL}?route=upload_avatar`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const updateRes = await DB.put(currentLoginUser.username, { avatar: data.url });
+                    if (updateRes.success) {
+                        const previewEl = document.getElementById('previewAvatar');
+                        previewEl.innerHTML = `<img src="${data.url}" alt="头像预览">`;
+
+                        const avatarShow = document.getElementById('avatarShow');
+                        avatarShow.innerHTML = `<img src="${data.url}" alt="头像">`;
+
+                        userDataCache.avatar = data.url;
+
+                        statusEl.textContent = '✅ 上传成功！';
+                        showToast(_('uploadSuccess'), 'success');
+                    }
+                } else {
+                    statusEl.textContent = '❌ ' + (data.msg || _('uploadFail'));
+                    showToast(data.msg || _('uploadFail'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                statusEl.textContent = '❌ ' + _('uploadFail');
+                showToast(_('uploadFail'), 'error');
+            }
+        }
+
+        function checkImageIsSquare(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        resolve(img.width === img.height);
+                    };
+                    img.onerror = function() {
+                        resolve(false);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.onerror = function() {
+                    resolve(false);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('avatarFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const statusEl = document.getElementById('uploadStatus');
+            const previewEl = document.getElementById('previewAvatar');
+
+            if (!file) {
+                previewEl.textContent = '👤';
+                previewEl.innerHTML = '👤';
+                statusEl.textContent = '';
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                statusEl.textContent = '❌ ' + _('avatarSizeError');
+                return;
+            }
+
+            statusEl.textContent = '⏳ 检查图片格式...';
+
+            checkImageIsSquare(file).then(isSquare => {
+                if (!isSquare) {
+                    statusEl.textContent = '❌ ' + _('avatarNotSquare');
+                    previewEl.textContent = '❌';
+                    previewEl.innerHTML = '❌';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewEl.innerHTML = `<img src="${e.target.result}" alt="预览">`;
+                    statusEl.textContent = '✅ 1:1 正方形，可以上传';
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // ============================================================
+        //  设置弹窗控制
+        // ============================================================
+        function openSettingsModal() {
+            const avatarVal = userDataCache?.avatar || '👤';
+            const previewEl = document.getElementById('previewAvatar');
+            const emojiInput = document.getElementById('newAvatarInput');
+            const statusEl = document.getElementById('uploadStatus');
+
+            statusEl.textContent = '';
+            document.getElementById('avatarFileInput').value = '';
+
+            if (avatarVal && avatarVal.startsWith('http')) {
+                previewEl.innerHTML = `<img src="${avatarVal}" alt="头像预览">`;
+                emojiInput.value = '';
+            } else {
+                previewEl.textContent = avatarVal || '👤';
+                previewEl.innerHTML = avatarVal || '👤';
+                emojiInput.value = avatarVal || '';
+            }
+
+            if (getCurrentUser()) {
+                document.getElementById('newUsernameInput').placeholder = getCurrentUser().username;
+            }
+            document.getElementById('settingsModal').classList.add('show');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+
+        function updateAvatarPreview() {
+            const val = document.getElementById('newAvatarInput').value.trim();
+            const previewEl = document.getElementById('previewAvatar');
+            const statusEl = document.getElementById('uploadStatus');
+
+            if (val) {
+                previewEl.textContent = val;
+                previewEl.innerHTML = val;
+                statusEl.textContent = '✅ 使用Emoji头像';
+            } else {
+                const currentAvatar = userDataCache?.avatar || '👤';
+                if (currentAvatar && currentAvatar.startsWith('http')) {
+                    previewEl.innerHTML = `<img src="${currentAvatar}" alt="头像预览">`;
+                } else {
+                    previewEl.textContent = currentAvatar || '👤';
+                    previewEl.innerHTML = currentAvatar || '👤';
+                }
+                statusEl.textContent = '';
+            }
+        }
+
+        async function saveEmojiAvatar() {
+            const currentLoginUser = getCurrentUser();
+            if (!currentLoginUser || currentLoginUser.username !== targetUsername) {
+                showToast(_('onlySelfEdit'), 'error');
+                return;
+            }
+
+            const emoji = document.getElementById('newAvatarInput').value.trim();
+            if (!emoji) {
+                showToast('请输入Emoji', 'error');
+                return;
+            }
+
+            const res = await DB.put(currentLoginUser.username, { avatar: emoji });
+            if (res.success) {
+                const previewEl = document.getElementById('previewAvatar');
+                previewEl.textContent = emoji;
+                previewEl.innerHTML = emoji;
+
+                const avatarShow = document.getElementById('avatarShow');
+                avatarShow.textContent = emoji;
+                avatarShow.innerHTML = emoji;
+
+                userDataCache.avatar = emoji;
+                showToast('✅ Emoji头像已更新', 'success');
+            } else {
+                showToast('❌ 更新失败', 'error');
+            }
+        }
+
+        async function saveProfileInfo() {
+            const currentLoginUser = getCurrentUser();
+            if (!currentLoginUser || currentLoginUser.username !== targetUsername) {
+                showToast(_('onlySelfEdit'), 'error');
+                return;
+            }
+            const newEmoji = document.getElementById('newAvatarInput').value.trim();
+            const newUsername = document.getElementById('newUsernameInput').value.trim();
+            const updateData = {};
+
+            if (newEmoji) updateData.avatar = newEmoji;
+            if (newUsername) {
+                const reg = /^[a-zA-Z0-9_]{3,16}$/;
+                if (!reg.test(newUsername)) {
+                    showToast(_('usernameRule'), 'error');
+                    return;
+                }
+                const allUsers = await DB.getAll();
+                const exist = allUsers.find(u => u.username === newUsername);
+                if (exist) {
+                    showToast(_('usernameExist'), 'error');
+                    return;
+                }
+                updateData.username = newUsername;
+            }
+            if (Object.keys(updateData).length === 0) {
+                showToast(_('noEditData'), 'error');
+                return;
+            }
+            const res = await DB.put(currentLoginUser.username, updateData);
+            if (res.success) {
+                showToast(_('editSuccess'), 'success');
+                setTimeout(() => window.location.reload(), 1200);
+            } else {
+                showToast(res.message, 'error');
+            }
+        }
+
+        // ============================================================
+        //  用户主页核心逻辑（修复版）
+        // ============================================================
+        let targetUsername = null;
+        let currentTab = 'topics';
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 5;
+        let allUserPosts = [];
+        let allUserReplies = [];
+        let allUserLikes = [];
+        let userDataCache = null;
+        const API_URL = 'http://localhost/5vch/api/index.php';
+
+        // 等待 CATEGORIES 加载
+        function waitForCategories(maxWait = 3000) {
+            return new Promise((resolve) => {
+                const start = Date.now();
+                const check = () => {
+                    if (typeof CATEGORIES !== 'undefined' && CATEGORIES && Object.keys(CATEGORIES).length > 0) {
+                        resolve(true);
+                        return;
+                    }
+                    if (Date.now() - start > maxWait) {
+                        console.warn('⚠️ CATEGORIES 加载超时，尝试从 DB 获取');
+                        resolve(false);
+                        return;
+                    }
+                    setTimeout(check, 50);
+                };
+                check();
+            });
+        }
+
+        // 从 API 获取所有帖子（直接获取所有帖子，避免遍历分类）
+        async function getAllPostsFromAPI() {
+            try {
+                const result = await apiGet('posts_all');
+                if (Array.isArray(result)) {
+                    return result;
+                }
+                return [];
+            } catch (e) {
+                console.error('获取所有帖子失败:', e);
+                return [];
+            }
+        }
+
+        // 获取帖子所属板块信息
+        function getBoardInfo(boardId) {
+            if (typeof ALL_BOARDS !== 'undefined' && ALL_BOARDS) {
+                const board = ALL_BOARDS.find(b => b.id === boardId);
+                if (board) {
+                    return { boardId: board.id, boardName: board.name, categoryId: board.categoryId };
+                }
+            }
+            // 如果 ALL_BOARDS 不可用，从 CATEGORIES 查找
+            if (typeof CATEGORIES !== 'undefined' && CATEGORIES) {
+                for (const catId of Object.keys(CATEGORIES)) {
+                    const cat = CATEGORIES[catId];
+                    if (cat && cat.boards) {
+                        const board = cat.boards.find(b => b.id === boardId);
+                        if (board) {
+                            return { boardId: board.id, boardName: board.name, categoryId: catId };
+                        }
+                    }
+                }
+            }
+            return { boardId: boardId, boardName: boardId, categoryId: 'unknown' };
+        }
+
+        async function getUserDataFromDB(username) {
+            try {
+                const user = await DB.get(username);
+                return user || null;
+            } catch (e) {
+                console.error('获取用户失败:', e);
+                return null;
+            }
+        }
+
+        async function getFollowsFromDB(username) {
+            try {
+                const following = await DB.getFollowing(username);
+                const followers = await DB.getFollowers(username);
+                return { following, followers };
+            } catch (e) {
+                console.error('获取关注列表失败:', e);
+                return { following: [], followers: [] };
+            }
+        }
+
+        function generateUID(username) {
+            let hash = 0;
+            for (let i = 0; i < username.length; i++) {
+                const char = username.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            const uid = Math.abs(hash) % 900000 + 100000;
+            return uid.toString();
+        }
+
+        function applyProfileSettings() {
+            document.querySelector('.tab-nav').style.display = 'flex';
+            document.getElementById('tabTopics').style.display = '';
+            document.getElementById('tabReplies').style.display = '';
+            document.getElementById('tabLikes').style.display = '';
+            document.querySelector('.follow-stats').style.display = 'flex';
+        }
+
+        // ===== 核心：加载用户数据（修复版） =====
+        async function loadUserData() {
+            allUserPosts = [];
+            allUserReplies = [];
+            allUserLikes = [];
+            let totalLikes = 0;
+
+            console.log('🔍 加载用户数据，用户名:', targetUsername);
+
+            try {
+                // 直接从 API 获取所有帖子
+                const allPosts = await getAllPostsFromAPI();
+                console.log('📊 获取到帖子总数:', allPosts.length);
+
+                // 遍历所有帖子
+                for (const post of allPosts) {
+                    // 获取板块信息
+                    const boardInfo = getBoardInfo(post.boardId);
+                    const boardName = boardInfo.boardName || post.boardId || '未知板块';
+
+                    // 检查作者
+                    if (post.author === targetUsername) {
+                        allUserPosts.push({
+                            ...post,
+                            boardId: post.boardId,
+                            boardName: boardName
+                        });
+                        totalLikes += post.likes || 0;
+                    }
+
+                    // 检查点赞
+                    if (post.likedUsers && post.likedUsers.includes(targetUsername)) {
+                        allUserLikes.push({
+                            ...post,
+                            boardId: post.boardId,
+                            boardName: boardName
+                        });
+                    }
+
+                    // 检查回复（递归遍历 replyList）
+                    if (post.replyList && post.replyList.length > 0) {
+                        const replies = extractReplies(post.replyList, post.id, post.title, post.boardId, boardName);
+                        for (const reply of replies) {
+                            if (reply.author === targetUsername) {
+                                allUserReplies.push(reply);
+                            }
+                        }
+                    }
+                }
+
+                // 排序
+                allUserPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                allUserReplies.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                allUserLikes.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                console.log('📝 用户帖子:', allUserPosts.length, '回复:', allUserReplies.length, '点赞:', allUserLikes.length);
+
+                document.getElementById('userPostCount').textContent = allUserPosts.length;
+                document.getElementById('userReplyCount').textContent = allUserReplies.length;
+                document.getElementById('userLikeCount').textContent = totalLikes;
+
+                const follows = await getFollowsFromDB(targetUsername);
+                document.getElementById('followingCount').textContent = follows.following.length + ' 关注';
+                document.getElementById('followerCount').textContent = follows.followers.length + ' 粉丝';
+
+            } catch (error) {
+                console.error('❌ 加载用户数据失败:', error);
+                showToast('加载数据失败，请刷新重试', 'error');
+            }
+        }
+
+        // 递归提取回复
+        function extractReplies(replyList, postId, postTitle, boardId, boardName, parentId = null) {
+            let result = [];
+            for (const reply of replyList) {
+                const replyData = {
+                    ...reply,
+                    postId: postId,
+                    postTitle: postTitle,
+                    boardId: boardId,
+                    boardName: boardName,
+                    parentId: parentId || reply.parentId || null
+                };
+                result.push(replyData);
+                if (reply.replies && reply.replies.length > 0) {
+                    const childReplies = extractReplies(reply.replies, postId, postTitle, boardId, boardName, reply.id);
+                    result = result.concat(childReplies);
+                }
+            }
+            return result;
+        }
+
+        // ===== 初始化用户页面 =====
+        async function initUserPage() {
+            console.log('🚀 初始化用户页面...');
+
+            // 等待 CATEGORIES 加载
+            await waitForCategories();
+
+            const urlUser = getUrlParam('user');
+            const currentUser = getCurrentUser();
+            targetUsername = urlUser || (currentUser?.loggedIn ? currentUser.username : null);
+
+            if (!targetUsername) {
+                document.getElementById('userDisplayName').textContent = '未登录';
+                document.getElementById('userUID').textContent = '----';
+                document.getElementById('avatarShow').innerHTML = '👤';
+                document.getElementById('userRegDate').textContent = '----';
+                document.getElementById('userLastLogin').textContent = '----';
+                document.getElementById('userPostCount').textContent = '--';
+                document.getElementById('userReplyCount').textContent = '--';
+                document.getElementById('userLikeCount').textContent = '--';
+                document.getElementById('userTopicsList').innerHTML =
+                    `<div class="empty-tip">请先 <a href="login.html">登录</a> 查看个人内容</div>`;
+                document.getElementById('userRepliesList').innerHTML = '';
+                document.getElementById('userLikesList').innerHTML = '';
+                document.getElementById('logoutBtn').style.display = 'none';
+                document.getElementById('settingsBtn').style.display = 'none';
+                document.getElementById('editProfileBtn').style.display = 'none';
+                document.getElementById('followBtnContainer').style.display = 'none';
+                document.getElementById('followingCount').textContent = '0 关注';
+                document.getElementById('followerCount').textContent = '0 粉丝';
+                return;
+            }
+
+            const uid = generateUID(targetUsername);
+            document.getElementById('userUID').textContent = uid;
+            document.getElementById('userDisplayName').textContent = targetUsername;
+
+            const userData = await getUserDataFromDB(targetUsername);
+            userDataCache = userData || {};
+            displayUserInfo(userDataCache);
+            applyProfileSettings();
+
+            if (userData) {
+                await loadUserData();
+                renderUserContent();
+            } else {
+                document.getElementById('userTopicsList').innerHTML =
+                    `<div class="empty-tip">用户数据加载中...或该用户不存在</div>`;
+            }
+        }
+
+        function displayUserInfo(userData) {
+            const currentUser = getCurrentUser();
+            document.getElementById('userDisplayName').textContent = targetUsername;
+            const uid = generateUID(targetUsername);
+            document.getElementById('userUID').textContent = uid;
+
+            const avatarEl = document.getElementById('avatarShow');
+            const avatarVal = userData.avatar || '👤';
+
+            if (avatarVal && avatarVal.startsWith('http')) {
+                avatarEl.innerHTML = `<img src="${avatarVal}" alt="头像">`;
+            } else {
+                avatarEl.innerHTML = avatarVal || '👤';
+            }
+
+            document.getElementById('userRegDate').textContent = userData.regDate ? new Date(userData.regDate)
+                .toLocaleDateString() : '未知';
+            document.getElementById('userLastLogin').textContent = new Date().toLocaleString();
+
+            const isSelf = currentUser && currentUser.username === targetUsername;
+            document.getElementById('logoutBtn').style.display = isSelf ? 'inline-block' : 'none';
+            document.getElementById('settingsBtn').style.display = isSelf ? 'inline-block' : 'none';
+            document.getElementById('editProfileBtn').style.display = isSelf ? 'inline-block' : 'none';
+
+            const followContainer = document.getElementById('followBtnContainer');
+            if (!isSelf && currentUser) {
+                followContainer.style.display = 'block';
+                updateFollowButton();
+            } else {
+                followContainer.style.display = 'none';
+            }
+        }
+
+        async function updateFollowButton() {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.username === targetUsername) {
+                document.getElementById('followBtnContainer').style.display = 'none';
+                return;
+            }
+            const btn = document.getElementById('followBtn');
+            const isFollow = await DB.isFollowing(currentUser.username, targetUsername);
+            btn.textContent = isFollow ? '✅ 已关注' : '➕ 关注';
+            btn.className = 'follow-btn' + (isFollow ? ' following' : '');
+        }
+
+        async function handleFollow() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) { showToast('请先登录', 'error'); return; }
+            const isFollow = await DB.isFollowing(currentUser.username, targetUsername);
+            const result = isFollow ? await DB.unfollow(currentUser.username, targetUsername) : await DB.follow(
+            currentUser.username, targetUsername);
+            if (result.success) {
+                showToast('✅ ' + result.message, 'success');
+                await loadUserData();
+                await updateFollowButton();
+                applyProfileSettings();
+            } else {
+                showToast('❌ ' + result.message, 'error');
+            }
+        }
+
+        async function showFollowList(type) {
+            let list = type === 'following' ? await DB.getFollowing(targetUsername) : await DB.getFollowers(targetUsername);
+            const title = type === 'following' ? _('followListTitle') : _('followerListTitle');
+            document.getElementById('modalTitle').textContent = title + ' (' + list.length + ')';
+            document.getElementById('modalContent').innerHTML = list.length === 0 ?
+                `<div class="empty-tip">${type === 'following' ? _('noFollowing') : _('noFollower')}</div>` :
+                list.map(u =>
+                    `<tr><td><a href="user.html?user=${encodeURIComponent(u)}" onclick="closeFollowModal()">👤 ${u}</a></td></tr>`
+                    ).join('');
+            document.getElementById('followModal').classList.add('show');
+        }
+
+        function closeFollowModal() {
+            document.getElementById('followModal').classList.remove('show');
+        }
+
+        function switchTab(tab, event) {
+            if (event) event.preventDefault();
+            currentTab = tab;
+            currentPage = 1;
+            document.querySelectorAll('.tab-nav a').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById({ topics: 'tabTopics', replies: 'tabReplies', likes: 'tabLikes' } [tab]).classList.add(
+                'active');
+            document.getElementById({ topics: 'tabTopicsContent', replies: 'tabRepliesContent', likes: 'tabLikesContent' } [
+                tab
+            ]).classList.add('active');
+            applyProfileSettings();
+            renderUserContent();
+        }
+
+        function renderUserContent() {
+            if (currentTab === 'topics') renderTopics();
+            else if (currentTab === 'replies') renderReplies();
+            else renderLikes();
+        }
+
+        // ===== 渲染：发布的主题 =====
+        function renderTopics() {
+            const container = document.getElementById('userTopicsList');
+            const totalPages = Math.ceil((allUserPosts.length || 1) / ITEMS_PER_PAGE);
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = allUserPosts.slice(start, start + ITEMS_PER_PAGE);
+
+            if (pageItems.length === 0) {
+                container.innerHTML = `<div class="empty-tip">${_('noTopics')}</div>`;
+            } else {
+                let html = '<table border="1" width="100%">';
+                for (const p of pageItems) {
+                    html += `
+                        <tr>
+                            <td class="post-item">
+                                <div class="title">
+                                    <span class="board-tag">${p.boardName || '📁'}</span>
+                                    <a href="post_detail.html?board=${p.boardId}&id=${p.id}">${p.title || '无标题'}</a>
+                                    ${p.anonymous ? ' <span style="color:#666">(匿名)</span>' : ''}
+                                </div>
+                                <div class="meta">${formatDate(p.timestamp)} | 💬${p.replies || 0} | 👁${p.views || 0} | ❤️${p.likes || 0}</div>
+                            </td>
+                        </tr>
+                    `;
+                }
+                html += '</table>';
+                container.innerHTML = html;
+            }
+            renderPagination(Math.ceil((allUserPosts.length || 1) / ITEMS_PER_PAGE));
+        }
+
+        // ===== 渲染：发布的回复（新增完整版） =====
+        function renderReplies() {
+            const container = document.getElementById('userRepliesList');
+            const totalPages = Math.ceil((allUserReplies.length || 1) / ITEMS_PER_PAGE);
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = allUserReplies.slice(start, start + ITEMS_PER_PAGE);
+
+            if (pageItems.length === 0) {
+                container.innerHTML = `<div class="empty-tip">${_('noReplies')}</div>`;
+            } else {
+                let html = '<table border="1" width="100%">';
+                for (const item of pageItems) {
+                    // 截取回复内容预览
+                    const contentPreview = item.content ? 
+                        (item.content.length > 100 ? item.content.substring(0, 100) + '...' : item.content) : 
+                        '(空回复)';
+                    
+                    // 判断是否匿名
+                    const isAnon = item.anonymous || false;
+                    const authorDisplay = isAnon ? _('anonymousUser') : item.author;
+                    
+                    html += `
+                        <tr>
+                            <td class="post-item">
+                                <div class="meta">
+                                    <span class="board-tag">${item.boardName || '📁'}</span>
+                                    ${_('replyTo')} 
+                                    <a href="post_detail.html?board=${item.boardId}&id=${item.postId}">
+                                        ${item.postTitle || '帖子'}
+                                    </a>
+                                    ${item.parentId ? ' <span style="color:#999;font-size:11px;">(回复子评论)</span>' : ''}
+                                    <span style="float:right">${formatDate(item.timestamp)}</span>
+                                </div>
+                                <div class="reply-content-preview" style="margin-top:4px; padding-left:8px; border-left:2px solid #ccc;">
+                                    ${contentPreview}
+                                </div>
+                                ${isAnon ? '<span style="color:#666;font-size:12px;">🔒 匿名回复</span>' : ''}
+                            </td>
+                        </tr>
+                    `;
+                }
+                html += '</table>';
+                container.innerHTML = html;
+            }
+            renderPagination(Math.ceil((allUserReplies.length || 1) / ITEMS_PER_PAGE));
+        }
+
+        // ===== 渲染：点赞的帖子 =====
+        function renderLikes() {
+            const container = document.getElementById('userLikesList');
+            const totalPages = Math.ceil((allUserLikes.length || 1) / ITEMS_PER_PAGE);
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = allUserLikes.slice(start, start + ITEMS_PER_PAGE);
+
+            if (pageItems.length === 0) {
+                container.innerHTML = `<div class="empty-tip">${_('noLikes')}</div>`;
+            } else {
+                let html = '<table border="1" width="100%">';
+                for (const p of pageItems) {
+                    const authorName = p.anonymous ? _('anonymousUser') : (p.author || '未知用户');
+                    html += `
+                        <tr>
+                            <td class="post-item">
+                                <div class="title">
+                                    <span class="board-tag">${p.boardName || '📁'}</span>
+                                    <a href="post_detail.html?board=${p.boardId}&id=${p.id}">${p.title || '无标题'}</a>
+                                    <span style="color:#c00;font-weight:bold"> ❤️${p.likes || 0}</span>
+                                    ${p.anonymous ? ' <span style="color:#666">(匿名)</span>' : ''}
+                                </div>
+                                <div class="meta">${_('postedBy')}：${authorName} | ${formatDate(p.timestamp)} | 💬${p.replies || 0} | 👁${p.views || 0}</div>
+                            </td>
+                        </tr>
+                    `;
+                }
+                html += '</table>';
+                container.innerHTML = html;
+            }
+            renderPagination(Math.ceil((allUserLikes.length || 1) / ITEMS_PER_PAGE));
+        }
+
+        function renderPagination(totalPages) {
+            const pag = document.getElementById('pagination');
+            if (totalPages <= 1) { pag.innerHTML = ''; return; }
+            let html = '';
+            if (currentPage > 1) html += `<a onclick="goToPage(${currentPage - 1})">&lt; ${_('previous')}</a> `;
+            for (let i = 1; i <= totalPages; i++) {
+                html += i === currentPage ? `<span class="current">${i}</span> ` : `<a onclick="goToPage(${i})">${i}</a> `;
+            }
+            if (currentPage < totalPages) html += `<a onclick="goToPage(${currentPage + 1})">${_('next')} &gt;</a>`;
+            pag.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderUserContent();
+            const activeTab = document.querySelector('.tab-content.active');
+            if (activeTab) {
+                window.scrollTo({ top: activeTab.offsetTop - 60, behavior: 'smooth' });
+            }
+        }
+
+        function getUrlParam(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '未知时间';
+            const d = new Date(timestamp);
+            if (isNaN(d.getTime())) return '未知时间';
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+        window.onload = async function() {
+            try {
+                console.log('🚀 user.html 加载开始...');
+                applyTranslation();
+                console.log('✅ 翻译应用完成');
+
+                await initUserPage();
+                console.log('✅ 用户页面初始化完成');
+
+                document.addEventListener('click', e => {
+                    const menu = document.getElementById('langMenu');
+                    const btn = e.target.closest('button');
+                    if (btn?.id === 'langBtn') return;
+                    if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+                });
+
+                console.log('✅ user.html 加载完成');
+            } catch (error) {
+                console.error('❌ 页面加载失败:', error);
+                showToast('页面加载异常，请刷新', 'error');
+            }
+        };
+    </script>
+</body>
+
+</html>

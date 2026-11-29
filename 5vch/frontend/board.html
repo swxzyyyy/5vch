@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 板块</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+
+    <!-- ===== 引入 SimpleMDE Markdown 编辑器 ===== -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
+
+    <!-- ===== 引入 DOMPurify（安全过滤） ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        a {
+            color: #0000EE;
+        }
+
+        a:visited {
+            color: #551A8B;
+        }
+
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:active {
+            border-style: inset;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        input[type="search"],
+        textarea,
+        select {
+            border: 1px solid #000;
+            background: #fff;
+            padding: 3px 5px;
+            font-size: 14px;
+        }
+
+        textarea {
+            font-family: sans-serif;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+
+        .post-row {
+            cursor: pointer;
+        }
+
+        .post-row:hover td {
+            background: #f5f5f5;
+        }
+
+        .pagination a {
+            padding: 3px 8px;
+            border: 1px solid #ccc;
+            text-decoration: none;
+        }
+
+        .pagination a:hover {
+            background: #eee;
+        }
+
+        .pagination .current {
+            background: #000;
+            color: #fff;
+            padding: 3px 8px;
+            border: 1px solid #000;
+        }
+
+        .attachment-thumb {
+            max-width: 150px;
+            max-height: 150px;
+            border: 1px solid #ccc;
+            margin: 5px 5px 0 0;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+        }
+
+        .search-bar input[type="search"] {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .search-clear {
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .search-clear:hover {
+            color: #000;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 4px;
+            color: #666;
+            transition: color 0.2s;
+        }
+
+        .like-btn:hover:not(:disabled) {
+            color: #000;
+        }
+
+        .like-btn.liked {
+            color: #cc0000;
+            font-weight: bold;
+        }
+
+        .like-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .post-actions {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .post-actions a {
+            color: #666;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .post-actions a:hover {
+            color: #000;
+        }
+
+        .highlight {
+            background: #ffff00;
+            font-weight: bold;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .board-header {
+            margin-bottom: 10px;
+        }
+
+        .board-header h2 {
+            margin-bottom: 5px;
+        }
+
+        .board-header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .post-count {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .file-link {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .lang-btn:active {
+            border-style: inset;
+        }
+
+        .post-content-display {
+            font-size: 14px;
+            line-height: 1.7;
+            word-wrap: break-word;
+        }
+
+        .post-content-display h1,
+        .post-content-display h2,
+        .post-content-display h3 {
+            margin: 8px 0 4px 0;
+        }
+
+        .post-content-display ul,
+        .post-content-display ol {
+            margin: 4px 0;
+            padding-left: 20px;
+        }
+
+        .post-content-display blockquote {
+            border-left: 3px solid #666;
+            padding-left: 12px;
+            margin: 6px 0;
+            color: #555;
+        }
+
+        .post-content-display pre {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            font-family: monospace;
+        }
+
+        .post-content-display code {
+            background: #f5f5f5;
+            padding: 1px 4px;
+            font-family: monospace;
+        }
+
+        .post-content-display table {
+            border-collapse: collapse;
+            margin: 6px 0;
+        }
+
+        .post-content-display table th,
+        .post-content-display table td {
+            border: 1px solid #ccc;
+            padding: 4px 8px;
+        }
+
+        .post-content-display img {
+            max-width: 100%;
+            max-height: 400px;
+        }
+
+        .editor-toolbar {
+            border: 1px solid #000 !important;
+            background: #f0f0f0 !important;
+        }
+
+        .editor-toolbar button {
+            background: #fff !important;
+            border: 1px solid #ccc !important;
+            border-radius: 0 !important;
+            color: #000 !important;
+        }
+
+        .editor-toolbar button:hover {
+            background: #e0e0e0 !important;
+        }
+
+        .CodeMirror {
+            border: 1px solid #000 !important;
+            border-top: none !important;
+            font-family: sans-serif !important;
+            background: #fff !important;
+        }
+
+        .CodeMirror-cursor {
+            border-left: 1px solid #000 !important;
+        }
+
+        .editor-statusbar {
+            border: 1px solid #000 !important;
+            border-top: none !important;
+            background: #f9f9f9 !important;
+            color: #666 !important;
+            font-size: 12px !important;
+            padding: 4px 8px !important;
+        }
+
+        .editor-toolbar .separator {
+            border-left: 1px solid #ccc !important;
+            margin: 0 4px !important;
+        }
+
+        .loading-tip {
+            padding: 30px;
+            text-align: center;
+            border: 1px solid #ccc;
+            color: #999;
+        }
+
+        .sub-board-link {
+            padding: 4px 12px;
+            border: 1px solid #ccc;
+            text-decoration: none;
+            color: #000;
+            font-size: 13px;
+            background: #f9f9f9;
+            display: inline-block;
+        }
+
+        .sub-board-link:hover {
+            background: #e8e8e8;
+        }
+
+        .sub-board-link.active {
+            border-color: #000;
+            background: #e0e0e0;
+            font-weight: bold;
+        }
+
+        .like-area {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .like-count {
+            min-width: 16px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        #editorWrapper .editor-toolbar {
+            border: 1px solid #000 !important;
+            background: #f0f0f0 !important;
+        }
+
+        #editorWrapper .editor-toolbar button {
+            background: #fff !important;
+            border: 1px solid #ccc !important;
+            border-radius: 0 !important;
+            color: #000 !important;
+        }
+
+        #editorWrapper .editor-toolbar button:hover {
+            background: #e0e0e0 !important;
+        }
+
+        #editorWrapper .CodeMirror {
+            border: 1px solid #000 !important;
+            border-top: none !important;
+            font-family: sans-serif !important;
+            background: #fff !important;
+            min-height: 150px !important;
+        }
+
+        #editorWrapper .CodeMirror-cursor {
+            border-left: 1px solid #000 !important;
+        }
+
+        #editorWrapper .editor-statusbar {
+            border: 1px solid #000 !important;
+            border-top: none !important;
+            background: #f9f9f9 !important;
+            color: #666 !important;
+            font-size: 12px !important;
+            padding: 2px 8px !important;
+        }
+
+        #editorWrapper .editor-toolbar .separator {
+            border-left: 1px solid #ccc !important;
+            margin: 0 4px !important;
+        }
+
+        #editorWrapper .editor-toolbar .fa {
+            font-size: 14px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;"> <span id="boardNameDisplay">板块</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <a href="index.html" id="boardsLink">所有版块</a> > <b
+            id="breadcrumbName">板块</b>
+    </div>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <hr>
+    <!-- 子版块切换栏 -->
+    <div id="subBoardList" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+
+    <!-- 板块头部 -->
+    <div class="board-header">
+        <h2 id="boardTitle">📺 板块</h2>
+        <p style="color:#222;font-weight:50px;" id="boardDescription"></p>
+        <p style="font-size:13px; color:#666;" id="boardCatTip"></p>
+
+        <!-- 版规图片容器，无图自动隐藏 -->
+        <div id="ruleImgWrap" style="margin:8px 0;display:none;">
+            <img id="ruleImgEl" alt="分区版规图"
+                style="max-width:600px;max-height:300px;border:1px solid #ccc;padding:4px;cursor:pointer;">
+        </div>
+
+        <!-- 文字版规 -->
+        <p style="font-size:13px; color:#900;" id="boardRules">版规</p>
+    </div>
+
+    <!-- ===== 发帖表单 ===== -->
+    <h3 id="newTopicLabel">发布新主题</h3>
+    <form id="postForm" enctype="multipart/form-data" style="border:1px solid #000; padding:15px; background:#f9f9f9;">
+        <table>
+            <tr>
+                <td align="right" valign="top"><b id="titleLabel">标题：</b></td>
+                <td><input type="text" id="postTitle" size="60" maxlength="100" placeholder="输入标题..."></td>
+            </tr>
+            <tr>
+                <td align="right" valign="top"><b id="contentLabel">内容：</b></td>
+                <td>
+                    <div id="editorWrapper"></div>
+                    <textarea id="postContent" style="display:none;"></textarea>
+                </td>
+            </tr>
+            <tr>
+                <td align="right" valign="top"><b id="attachmentLabel">附件：</b></td>
+                <td>
+                    <input type="file" id="postFile" multiple><br>
+                    <span style="font-size:12px; color:#666;" id="attachmentHint">支持：图片（jpg, png, gif, webp），文档（txt, pdf, xls, xlsx, doc, docx），最大
+                        5MB，可多选</span>
+                    <br><br>
+                    <div id="filePreview" style="font-size:12px; color:#666;"></div>
+                </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>
+                    <br>
+                    <input type="checkbox" id="postAnonymous" value="1"> <span id="anonymousLabel">匿名发布</span>
+                    &nbsp;&nbsp;
+                    <input type="checkbox" id="postNotify" value="1"> <span id="notifyLabel">有回复时邮件通知</span>
+                    <br><br>
+                    <button type="submit" id="publishBtn">发布帖子</button>
+                    <button type="reset" onclick="clearForm()" id="clearBtn">清空内容</button>
+                </td>
+            </tr>
+        </table>
+    </form>
+    <br>
+    <hr>
+
+    <!-- ===== 工具条 ===== -->
+    <div class="toolbar">
+        <div>
+            <h3 style="display:inline; margin:0;" id="existingTopicsLabel">现有主题</h3>
+            <span class="post-count" id="postCount">(0 篇)</span>
+        </div>
+        <div>
+            <span style="font-size:13px;" id="sortLabel">排序：</span>
+            <select id="sortOrder" onchange="handleSortChange()">
+                <option value="newest" id="sortNewest">最新发布</option>
+                <option value="oldest" id="sortOldest">最早发布</option>
+                <option value="mostReplies" id="sortReplies">回复最多</option>
+                <option value="mostViews" id="sortViews">浏览最多</option>
+                <option value="mostLikes" id="sortLikes">点赞最多</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ===== 搜索栏 ===== -->
+    <div class="search-bar">
+        <input type="search" id="searchInput" placeholder="搜索帖子标题或内容..." oninput="handleSearch()">
+        <button onclick="handleSearch()" id="searchBtn">搜索</button>
+        <span class="search-clear" onclick="clearSearch()" id="clearSearchBtn">清除</span>
+        <span style="font-size:12px; color:#666;" id="searchResultCount"></span>
+    </div>
+
+    <!-- ===== 帖子列表 ===== -->
+    <div id="postList">
+        <div class="loading-tip">⏳ 加载中...</div>
+    </div>
+
+    <!-- ===== 分页 ===== -->
+    <div id="pagination" class="pagination" style="margin-top:15px;"></div>
+    <br>
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="/about" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="/rules" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="/contact" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'home': '首页',
+                'boards': '所有版块',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'newTopic': '发布新主题',
+                'title': '标题：',
+                'content': '内容（支持 Markdown）：',
+                'attachments': '附件：',
+                'attachmentHint': '支持：图片（jpg, png, gif, webp），文档（txt, pdf, xls, xlsx, doc, docx），最大 5MB，可多选',
+                'anonymous': '匿名发布',
+                'notify': '有回复时邮件通知',
+                'publish': '发布帖子',
+                'clear': '清空内容',
+                'existingTopics': '现有主题',
+                'sort': '排序：',
+                'sortNewest': '最新发布',
+                'sortOldest': '最早发布',
+                'sortReplies': '回复最多',
+                'sortViews': '浏览最多',
+                'sortLikes': '点赞最多',
+                'search': '搜索',
+                'clearSearch': '清除',
+                'searchPlaceholder': '搜索帖子标题或内容...',
+                'noPosts': '📭 还没有帖子，快来发布第一个主题吧！',
+                'noSearchResult': '🔍 没有找到匹配的帖子',
+                'postPublished': '✅ 帖子发布成功！',
+                'pleaseTitle': '❌ 请输入标题',
+                'pleaseContent': '❌ 请输入内容',
+                'fileTooLarge': '❌ 文件超过5MB限制',
+                'fileTypeNotAllowed': '❌ 文件格式不支持',
+                'filesSelected': '已选择',
+                'files': '个文件',
+                'replies': '回复',
+                'views': '浏览',
+                'likes': '点赞',
+                'anonymousUser': '匿名用户',
+                'reply': '回复',
+                'previous': '上一页',
+                'next': '下一页',
+                'topics': '主题',
+                'like': '点赞',
+                'unlike': '取消点赞',
+                'boardDescription': '板块描述',
+                'boardRules': '版规',
+                'loading': '⏳ 加载中...',
+                'loadFailed': '加载失败，请刷新页面重试'
+            },
+            'en': {
+                'siteName': '5vch',
+                'home': 'Home',
+                'boards': 'All Boards',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'newTopic': 'New Topic',
+                'title': 'Title:',
+                'content': 'Content (Markdown supported):',
+                'attachments': 'Attachments:',
+                'attachmentHint': 'Supported: images (jpg, png, gif, webp), documents (txt, pdf, xls, xlsx, doc, docx), max 5MB, multiple allowed',
+                'anonymous': 'Post anonymously',
+                'notify': 'Notify me of replies',
+                'publish': 'Publish',
+                'clear': 'Clear',
+                'existingTopics': 'Existing Topics',
+                'sort': 'Sort by:',
+                'sortNewest': 'Newest',
+                'sortOldest': 'Oldest',
+                'sortReplies': 'Most Replies',
+                'sortViews': 'Most Views',
+                'sortLikes': 'Most Likes',
+                'search': 'Search',
+                'clearSearch': 'Clear',
+                'searchPlaceholder': 'Search post title or content...',
+                'noPosts': '📭 No posts yet. Be the first to create a topic!',
+                'noSearchResult': '🔍 No matching posts found',
+                'postPublished': '✅ Post published successfully!',
+                'pleaseTitle': '❌ Please enter a title',
+                'pleaseContent': '❌ Please enter content',
+                'fileTooLarge': '❌ File exceeds 5MB limit',
+                'fileTypeNotAllowed': '❌ File format not supported',
+                'filesSelected': 'Selected',
+                'files': 'files',
+                'replies': 'replies',
+                'views': 'views',
+                'likes': 'likes',
+                'anonymousUser': 'Anonymous',
+                'reply': 'Reply',
+                'previous': 'Previous',
+                'next': 'Next',
+                'topics': 'topics',
+                'like': 'Like',
+                'unlike': 'Unlike',
+                'boardDescription': 'Board Description',
+                'boardRules': 'Rules',
+                'loading': '⏳ Loading...',
+                'loadFailed': 'Load failed, please refresh'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) {
+                langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal';
+            }
+            if (langEn) {
+                langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal';
+            }
+
+            document.getElementById('siteName').textContent = _('siteName');
+            document.getElementById('homeLink').textContent = _('home');
+            document.getElementById('boardsLink').textContent = _('boards');
+            document.getElementById('aboutLink').textContent = _('about');
+            document.getElementById('rulesLink').textContent = _('rules');
+            document.getElementById('contactLink').textContent = _('contact');
+            document.getElementById('aiNotice').textContent = _('aiNotice');
+            document.getElementById('langBtn').textContent = _('langBtn');
+
+            document.getElementById('newTopicLabel').textContent = _('newTopic');
+            document.getElementById('titleLabel').textContent = _('title');
+            document.getElementById('contentLabel').textContent = _('content');
+            document.getElementById('attachmentLabel').textContent = _('attachments');
+            document.getElementById('attachmentHint').textContent = _('attachmentHint');
+            document.getElementById('anonymousLabel').textContent = _('anonymous');
+            document.getElementById('notifyLabel').textContent = _('notify');
+            document.getElementById('publishBtn').textContent = _('publish');
+            document.getElementById('clearBtn').textContent = _('clear');
+            document.getElementById('existingTopicsLabel').textContent = _('existingTopics');
+            document.getElementById('sortLabel').textContent = _('sort');
+            document.getElementById('sortNewest').textContent = _('sortNewest');
+            document.getElementById('sortOldest').textContent = _('sortOldest');
+            document.getElementById('sortReplies').textContent = _('sortReplies');
+            document.getElementById('sortViews').textContent = _('sortViews');
+            document.getElementById('sortLikes').textContent = _('sortLikes');
+            document.getElementById('searchBtn').textContent = _('search');
+            document.getElementById('clearSearchBtn').textContent = _('clearSearch');
+            document.getElementById('searchInput').placeholder = _('searchPlaceholder');
+
+            renderUserNav();
+        }
+
+        // ============================================================
+        //  生成匿名用户名
+        // ============================================================
+
+        function generateAnonymousUsername() {
+            const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+            let result = '';
+            for (let i = 0; i < 4; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return '匿名用户_' + result;
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const anonData = sessionStorage.getItem('5vch_anonymous');
+                if (anonData) {
+                    const anon = JSON.parse(anonData);
+                    if (anon && anon.loggedIn) {
+                        return anon;
+                    }
+                }
+                const data = localStorage.getItem('5vch_user');
+                if (!data) return null;
+                const user = JSON.parse(data);
+                if (user && user.loggedIn && user.username) {
+                    return user;
+                }
+                return null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            const avatar = user && user.avatar ? user.avatar : '👤';
+
+            if (user && user.loggedIn) {
+                const isAnon = user.anonymous || false;
+                const displayName = isAnon ? '👤 ' + user.username : user.username;
+                nav.innerHTML = `
+                    <span style="font-size:14px;">
+                        <span style="font-size:18px;">${avatar}</span>
+                        ${_('welcome')}，<b>${displayName}</b>${isAnon ? ' <span style="font-size:11px;color:#999;">(临时)</span>' : ''}
+                    </span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                sessionStorage.removeItem('5vch_anonymous');
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        // ============================================================
+        //  Toast
+        // ============================================================
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  Markdown 编辑器（安全版）
+        // ============================================================
+
+        let simplemde = null;
+
+        function initEditor() {
+            const textarea = document.getElementById('postContent');
+            if (!textarea) return;
+
+            try {
+                simplemde = new SimpleMDE({
+                    element: textarea,
+                    spellChecker: false,
+                    toolbar: [
+                        'bold', 'italic', 'strikethrough', '|',
+                        'heading-1', 'heading-2', 'heading-3', '|',
+                        'code', 'quote', '|',
+                        'unordered-list', 'ordered-list', '|',
+                        'link', 'image', '|',
+                        'preview', 'side-by-side', 'fullscreen', '|',
+                        'guide'
+                    ],
+                    status: ['lines', 'words', 'cursor'],
+                    placeholder: '输入内容，支持 Markdown 格式...',
+                });
+            } catch (e) {
+                console.warn('SimpleMDE 初始化失败:', e);
+            }
+        }
+
+        // ============================================================
+        //  安全渲染 Markdown
+        // ============================================================
+
+        function renderMarkdown(markdown) {
+            if (!markdown) return '';
+
+            let html = '';
+            try {
+                if (simplemde && simplemde.markdown) {
+                    html = simplemde.markdown(markdown);
+                } else {
+                    html = markdown
+                        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+                        .replace(/\*(.*?)\*/g, '<i>$1</i>')
+                        .replace(/~~(.*?)~~/g, '<s>$1</s>')
+                        .replace(/`(.*?)`/g, '<code>$1</code>')
+                        .replace(/\n/g, '<br>');
+                }
+            } catch (e) {
+                html = markdown.replace(/\n/g, '<br>');
+            }
+
+            try {
+                if (typeof DOMPurify !== 'undefined') {
+                    return DOMPurify.sanitize(html, {
+                        ALLOWED_TAGS: [
+                            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                            'b', 'strong', 'i', 'em', 's', 'strike', 'del',
+                            'u', 'code', 'pre', 'blockquote',
+                            'ul', 'ol', 'li',
+                            'p', 'br',
+                            'a', 'img', 'span', 'div',
+                            'table', 'thead', 'tbody', 'tr', 'th', 'td',
+                            'hr'
+                        ],
+                        ALLOWED_ATTR: [
+                            'href', 'src', 'alt', 'title', 'target',
+                            'class', 'style'
+                        ],
+                        ALLOWED_STYLES: ['color', 'background-color', 'text-align', 'font-family', 'font-size']
+                    });
+                } else {
+                    return html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+                }
+            } catch (e) {
+                return markdown.replace(/<[^>]*>/g, '');
+            }
+        }
+
+        // ============================================================
+        //  文件上传检验功能
+        // ============================================================
+
+        const ALLOWED_FILE_TYPES = {
+            'image/jpeg': '.jpg',
+            'image/png': '.png',
+            'image/gif': '.gif',
+            'image/webp': '.webp',
+            'text/plain': '.txt',
+            'application/pdf': '.pdf',
+            'application/vnd.ms-excel': '.xls',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+            'application/msword': '.doc',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx'
+        };
+
+        const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.txt', '.pdf', '.xls', '.xlsx', '.doc',
+            '.docx'
+        ];
+        const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+        function validateFile(file) {
+            if (file.size > MAX_FILE_SIZE) {
+                return {
+                    valid: false,
+                    message: `❌ "${file.name}" 超过5MB限制 (当前: ${(file.size / 1024 / 1024).toFixed(2)}MB)`
+                };
+            }
+
+            const mimeType = file.type;
+            if (ALLOWED_FILE_TYPES[mimeType]) {
+                return { valid: true, message: '✅ 允许的文件类型' };
+            }
+
+            const extension = '.' + file.name.split('.').pop().toLowerCase();
+            if (ALLOWED_EXTENSIONS.includes(extension)) {
+                return { valid: true, message: '✅ 允许的文件类型' };
+            }
+
+            return {
+                valid: false,
+                message: `❌ "${file.name}" 不支持的文件格式 (支持: jpg, png, gif, webp, txt, pdf, xls, xlsx, doc, docx)`
+            };
+        }
+
+        document.getElementById('postFile').addEventListener('change', function (e) {
+            const preview = document.getElementById('filePreview');
+            const files = e.target.files;
+
+            if (files.length === 0) {
+                preview.innerHTML = '';
+                preview.style.color = '#666';
+                return;
+            }
+
+            let html = '';
+            let allValid = true;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const validation = validateFile(file);
+
+                if (!validation.valid) {
+                    allValid = false;
+                }
+
+                const icon = validation.valid ? '✅' : '❌';
+                const color = validation.valid ? '#006600' : '#cc0000';
+                const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+
+                html += `<div style="color: ${color}; margin: 2px 0;">
+                    ${icon} ${file.name} (${sizeMB}MB) 
+                    ${validation.valid ? '✅ 格式正确' : '❌ 格式不支持'}
+                </div>`;
+            }
+
+            if (!allValid) {
+                html += `<div style="color: #cc0000; margin-top: 5px; font-weight: bold;">
+                    ⚠️ 部分文件不符合要求，请移除后重试
+                </div>`;
+                showToast('⚠️ 部分文件格式不支持或超过5MB', 'error');
+            } else if (files.length > 0) {
+                html += `<div style="color: #006600; margin-top: 5px;">
+                    ✅ 所有文件格式正确，可以上传
+                </div>`;
+            }
+
+            preview.innerHTML = html;
+            preview.style.color = '#666';
+        });
+
+        // ============================================================
+        //  板块页面逻辑
+        // ============================================================
+
+        let currentCategoryId = null;
+        let currentBoardId = null;
+        let currentBoardConfig = null;
+        let currentPage = 1;
+        let currentSearchQuery = '';
+        let currentSortOrder = 'newest';
+        let isBoardLoaded = false;
+        let allPostsCache = [];
+        const POSTS_PER_PAGE = 5;
+
+        function getUrlParam(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        // ============================================================
+        //  initBoard - 返回 Promise
+        // ============================================================
+
+        async function initBoard() {
+            console.log('🔍 初始化板块页面...');
+
+            currentCategoryId = getUrlParam('category');
+            currentBoardId = getUrlParam('board');
+
+            console.log('📌 category:', currentCategoryId, 'board:', currentBoardId);
+
+            // 等待 CATEGORIES 数据
+            if (typeof CATEGORIES === 'undefined' || !CATEGORIES || Object.keys(CATEGORIES).length === 0) {
+                console.log('⏳ 等待 CATEGORIES 数据加载...');
+                let retries = 0;
+                while (retries < 10) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    if (typeof CATEGORIES !== 'undefined' && CATEGORIES && Object.keys(CATEGORIES).length > 0) {
+                        break;
+                    }
+                    retries++;
+                }
+                if (typeof CATEGORIES === 'undefined' || !CATEGORIES || Object.keys(CATEGORIES).length === 0) {
+                    try {
+                        const remoteCats = await DB.getCategories();
+                        if (remoteCats && remoteCats.length > 0) {
+                            remoteCats.forEach(cat => {
+                                if (cat && cat.id) {
+                                    CATEGORIES[cat.id] = cat;
+                                }
+                            });
+                            console.log('✅ 从 DB 加载分类数据成功');
+                        }
+                    } catch (e) {
+                        console.error('❌ 加载分类数据失败:', e);
+                    }
+                }
+            }
+
+            if (typeof CATEGORIES === 'undefined' || !CATEGORIES || Object.keys(CATEGORIES).length === 0) {
+                console.error('❌ CATEGORIES 数据不可用');
+                document.getElementById('postList').innerHTML = `<div class="loading-tip">❌ ${_('loadFailed')}</div>`;
+                isBoardLoaded = false;
+                return;
+            }
+
+            let category = null;
+            if (currentCategoryId && CATEGORIES[currentCategoryId]) {
+                category = CATEGORIES[currentCategoryId];
+            } else {
+                const catKeys = Object.keys(CATEGORIES);
+                if (catKeys.length > 0) {
+                    currentCategoryId = catKeys[0];
+                    category = CATEGORIES[currentCategoryId];
+                }
+            }
+
+            if (!category) {
+                console.error('❌ 没有找到任何分类');
+                document.getElementById('postList').innerHTML = `<div class="loading-tip">❌ ${_('loadFailed')}</div>`;
+                isBoardLoaded = false;
+                return;
+            }
+
+            console.log('📂 当前分类:', category);
+
+            const boardList = category.boards || [];
+            if (boardList.length === 0) {
+                console.warn('⚠️ 当前分类没有子版块');
+                document.getElementById('postList').innerHTML = `<div class="loading-tip">📭 该分类暂无子版块</div>`;
+                isBoardLoaded = false;
+                return;
+            }
+
+            let targetBoard = null;
+            if (currentBoardId) {
+                targetBoard = boardList.find(b => b && b.id === currentBoardId);
+            }
+            if (!targetBoard && boardList.length > 0) {
+                targetBoard = boardList[0];
+                currentBoardId = targetBoard ? targetBoard.id : null;
+            }
+
+            if (!targetBoard) {
+                console.error('❌ 没有找到任何子版块');
+                document.getElementById('postList').innerHTML = `<div class="loading-tip">📭 该分类暂无子版块</div>`;
+                isBoardLoaded = false;
+                return;
+            }
+
+            currentBoardConfig = targetBoard;
+            console.log('📋 当前子版块:', currentBoardConfig);
+
+            const boardIcon = currentBoardConfig.icon || '📁';
+            const boardName = currentBoardConfig.name || '板块';
+            const boardTitle = `${boardIcon} ${boardName}`;
+            const categoryName = category.name || category.id || '分类';
+
+            document.getElementById('breadcrumbName').textContent = `${categoryName}, ${boardName}`;
+            document.getElementById('boardTitle').textContent = boardTitle;
+            document.getElementById('boardNameDisplay').textContent = boardTitle;
+            document.title = `5vch - ${categoryName} > ${boardName}`;
+
+            const boardDesc = currentBoardConfig.desc || '';
+            document.getElementById('boardDescription').textContent = boardDesc || '本板块暂无专属说明';
+            document.getElementById('boardCatTip').textContent = `所属大分类：${categoryName}`;
+            document.getElementById('boardRules').textContent = category.rules || '请遵守社区基本礼仪。';
+
+            const ruleImg = category.ruleImg || '';
+            const ruleWrap = document.getElementById('ruleImgWrap');
+            const ruleImgEl = document.getElementById('ruleImgEl');
+            if (ruleImg && ruleImg.trim()) {
+                ruleImgEl.src = ruleImg;
+                ruleWrap.style.display = 'block';
+                ruleImgEl.onerror = function () {
+                    ruleWrap.style.display = 'none';
+                };
+                ruleImgEl.onclick = function () {
+                    if (this.src) window.open(this.src, '_blank');
+                };
+            } else {
+                ruleWrap.style.display = 'none';
+            }
+
+            renderSubBoards(category);
+
+            if (typeof SimpleMDE !== 'undefined') {
+                initEditor();
+            }
+
+            const user = getCurrentUser();
+            if (user && user.anonymous) {
+                document.getElementById('postAnonymous').checked = true;
+            }
+
+            // 加载帖子
+            await loadPosts();
+            isBoardLoaded = true;
+
+            console.log('✅ 板块初始化完成');
+        }
+
+        function renderSubBoards(category) {
+            const container = document.getElementById('subBoardList');
+            if (!container) return;
+            const boards = category.boards || [];
+            let html = '';
+            boards.forEach(board => {
+                if (!board || !board.id) return;
+                const isActive = board.id === currentBoardId;
+                const icon = board.icon || '📄';
+                const name = board.name || board.id;
+                html += `
+                    <a href="board.html?category=${category.id}&board=${board.id}" 
+                       class="sub-board-link ${isActive ? 'active' : ''}">
+                        ${icon} ${name}
+                    </a>
+                `;
+            });
+            container.innerHTML = html || '<span style="color:#999;font-size:13px;">暂无子版块</span>';
+        }
+
+        // ============================================================
+        //  loadPosts - 从 API 加载帖子
+        // ============================================================
+
+        async function loadPosts() {
+            console.log('[加载帖子] 开始加载帖子...');
+            try {
+                let posts = [];
+                if (currentBoardId && typeof DB !== 'undefined' && DB.getBoardPosts) {
+                    posts = await DB.getBoardPosts(currentBoardId) || [];
+                }
+                allPostsCache = posts;
+                console.log('[加载帖子] 加载了', allPostsCache.length, '篇帖子');
+                renderPosts();
+            } catch (error) {
+                console.error('[加载帖子] 失败:', error);
+                document.getElementById('postList').innerHTML = `<div class="loading-tip">❌ ${_('loadFailed')}</div>`;
+            }
+        }
+
+        // ============================================================
+        //  renderPosts - 渲染帖子列表
+        // ============================================================
+
+        function renderPosts() {
+            const listEl = document.getElementById('postList');
+            const posts = allPostsCache;
+
+            if (!posts || posts.length === 0) {
+                listEl.innerHTML = `<div class="loading-tip">📭 ${_('noPosts')}</div>`;
+                document.getElementById('postCount').textContent = '(0 ' + _('topics') + ')';
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            let filtered = [...posts];
+            if (currentSearchQuery) {
+                const query = currentSearchQuery.toLowerCase();
+                filtered = filtered.filter(post =>
+                    post.title && post.title.toLowerCase().includes(query) ||
+                    post.content && post.content.toLowerCase().includes(query)
+                );
+            }
+
+            let sorted = [...filtered];
+            switch (currentSortOrder) {
+                case 'newest':
+                    sorted.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    break;
+                case 'oldest':
+                    sorted.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                    break;
+                case 'mostReplies':
+                    sorted.sort((a, b) => (b.replies || 0) - (a.replies || 0));
+                    break;
+                case 'mostViews':
+                    sorted.sort((a, b) => (b.views || 0) - (a.views || 0));
+                    break;
+                case 'mostLikes':
+                    sorted.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                    break;
+                default:
+                    sorted.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            }
+
+            const totalCount = filtered.length;
+            document.getElementById('postCount').textContent =
+                '(' + totalCount + ' ' + _('topics') +
+                (currentSearchQuery ? '，' + _('search') + ')' : ')');
+
+            const totalPages = Math.ceil(totalCount / POSTS_PER_PAGE) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+            const start = (currentPage - 1) * POSTS_PER_PAGE;
+            const pagePosts = sorted.slice(start, start + POSTS_PER_PAGE);
+
+            if (pagePosts.length === 0) {
+                const msg = currentSearchQuery ? _('noSearchResult') : _('noPosts');
+                listEl.innerHTML = `<div class="loading-tip">${msg}</div>`;
+            } else {
+                const user = getCurrentUser();
+                const userId = user ? user.username : 'guest';
+
+                let html = '';
+                for (const post of pagePosts) {
+                    const dateStr = post.timestamp ?
+                        new Date(post.timestamp).toLocaleString() :
+                        '未知时间';
+
+                    let attachmentsHtml = '';
+                    if (post.attachments && post.attachments.length > 0) {
+                        attachmentsHtml = '<div style="margin-top:8px;">';
+                        post.attachments.forEach(att => {
+                            if (att.type && att.type.startsWith('image/')) {
+                                attachmentsHtml += `<img src="${att.data}" class="attachment-thumb" onclick="event.stopPropagation();window.open('${att.data}')" style="cursor:pointer;">`;
+                            } else {
+                                attachmentsHtml += `<span class="file-link">📎 ${att.name} (${(att.size / 1024).toFixed(1)}KB)</span> `;
+                            }
+                        });
+                        attachmentsHtml += '</div>';
+                    }
+
+                    const renderedContent = renderMarkdown(post.content || '');
+                    const contentPreview = renderedContent.length > 300 ?
+                        renderedContent.substring(0, 300) + '...' :
+                        renderedContent;
+
+                    let displayTitle = post.title || '无标题';
+                    if (currentSearchQuery) {
+                        const regex = new RegExp('(' + currentSearchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+                            ')', 'gi');
+                        displayTitle = displayTitle.replace(regex, '<span class="highlight">$1</span>');
+                    }
+
+                    const isLiked = post.likedUsers && post.likedUsers.includes(userId);
+                    let authorName = post.author || '未知用户';
+                    if (post.anonymous) {
+                        if (!authorName.startsWith('匿名用户_')) {
+                            authorName = _('anonymousUser');
+                        }
+                    }
+
+                    html += `
+                        <table border="1" cellpadding="8" width="100%" style="margin-bottom:8px;" class="post-row" data-post-id="${post.id}">
+                            <tr>
+                                <td width="15%" valign="top" style="background:#f9f9f9;">
+                                    <b>${authorName}</b><br>
+                                    <span style="font-size:12px; color:#666;">${dateStr}</span>
+                                </td>
+                                <td valign="top">
+                                    <div onclick="viewPost('${post.id}')" style="cursor:pointer;">
+                                        <b><span style="color:#0000EE; font-size:16px;">${displayTitle}</span></b>
+                                        <div class="post-content-display" style="font-size:14px; margin-top:5px;">${contentPreview}</div>
+                                        ${attachmentsHtml}
+                                    </div>
+                                    <div class="post-actions">
+                                        <span>💬 ${post.replies || 0} ${_('replies')}</span>
+                                        <span>👁 ${post.views || 0} ${_('views')}</span>
+                                        <span class="like-area">
+                                            <button class="like-btn ${isLiked ? 'liked' : ''}" 
+                                                    data-post-id="${post.id}" 
+                                                    data-liked="${isLiked ? 'true' : 'false'}"
+                                                    data-loading="false"
+                                                    type="button">
+                                                ${isLiked ? '❤️' : '🤍'}
+                                            </button>
+                                            <span class="like-count" data-post-id="${post.id}">${post.likes || 0}</span>
+                                        </span>
+                                        <a onclick="event.stopPropagation();viewPost('${post.id}')">${_('reply')}</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    `;
+                }
+                listEl.innerHTML = html;
+            }
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const pagEl = document.getElementById('pagination');
+            if (totalPages <= 1) { pagEl.innerHTML = ''; return; }
+            let html = '';
+            if (currentPage > 1) html +=
+                `<a href="#" onclick="goToPage(${currentPage - 1}); return false;">&lt; ${_('previous')}</a> `;
+            for (let i = 1; i <= totalPages; i++) {
+                html += (i === currentPage) ? `<span class="current">${i}</span> ` :
+                    `<a href="#" onclick="goToPage(${i}); return false;">${i}</a> `;
+            }
+            if (currentPage < totalPages) html +=
+                `<a href="#" onclick="goToPage(${currentPage + 1}); return false;">${_('next')} &gt;</a>`;
+            pagEl.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderPosts();
+            window.scrollTo({ top: document.getElementById('postList').offsetTop - 80, behavior: 'smooth' });
+        }
+
+        function viewPost(postId) {
+            if (postId) {
+                window.location.href = 'post_detail.html?board=' + currentBoardId + '&id=' + postId;
+            }
+        }
+
+        // ============================================================
+        //  toggleLike - 彻底修复版
+        // ============================================================
+
+        async function toggleLike(postId, btn) {
+            console.log('[点赞系统] ===== board点赞开始 =====');
+            console.log('[点赞系统] postId:', postId);
+
+            if (!btn) {
+                console.error('[点赞系统] ❌ 按钮元素为空');
+                return;
+            }
+
+            // 如果板块未加载完成，等待
+            if (!isBoardLoaded) {
+                console.log('[点赞系统] ⏳ 板块未加载完成，等待...');
+                let retries = 0;
+                while (retries < 10 && !isBoardLoaded) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    retries++;
+                }
+                if (!isBoardLoaded) {
+                    showToast('数据加载中，请稍后再试', 'error');
+                    return;
+                }
+            }
+
+            const user = getCurrentUser();
+            let userId = user ? user.username : 'guest';
+            console.log('[点赞系统] 当前用户:', userId);
+
+            // 如果用户未登录，尝试匿名登录
+            if (!user || !user.loggedIn) {
+                console.log('[点赞系统] 用户未登录，尝试匿名登录...');
+                const result = await DB.anonymousLogin();
+                if (result.success) {
+                    renderUserNav();
+                    showToast('🔒 已自动创建匿名身份', 'success');
+                    const newUser = getCurrentUser();
+                    if (newUser) {
+                        userId = newUser.username;
+                    } else {
+                        showToast('请刷新页面后重试', 'error');
+                        return;
+                    }
+                } else {
+                    showToast('❌ 创建匿名身份失败，请稍后重试', 'error');
+                    return;
+                }
+            }
+
+            // 防止重复点击
+            if (btn.dataset.loading === 'true') {
+                console.log('[点赞系统] ⏳ 正在处理中，忽略重复点击');
+                return;
+            }
+            btn.dataset.loading = 'true';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+
+            try {
+                // 乐观更新
+                const currentLiked = btn.dataset.liked === 'true';
+                const likeCountSpan = document.querySelector(`.like-count[data-post-id="${postId}"]`);
+                const currentCount = likeCountSpan ? parseInt(likeCountSpan.textContent) || 0 : 0;
+
+                const newLiked = !currentLiked;
+                const newCount = newLiked ? currentCount + 1 : Math.max(0, currentCount - 1);
+                btn.textContent = newLiked ? '❤️' : '🤍';
+                btn.dataset.liked = newLiked ? 'true' : 'false';
+                btn.classList.toggle('liked', newLiked);
+                if (likeCountSpan) likeCountSpan.textContent = newCount;
+
+                console.log('[点赞系统] 🔄 乐观更新: liked=', newLiked, 'count=', newCount);
+
+                // 调用API
+                console.log('[点赞系统] 📡 调用 API...');
+                const result = await DB.toggleLike(postId, userId);
+                console.log('[点赞系统] 📡 API返回:', JSON.stringify(result));
+
+                if (result && result.success) {
+                    const serverLiked = result.liked;
+                    const serverCount = result.likes || 0;
+
+                    btn.textContent = serverLiked ? '❤️' : '🤍';
+                    btn.dataset.liked = serverLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', serverLiked);
+                    if (likeCountSpan) likeCountSpan.textContent = serverCount;
+
+                    // 更新缓存中的数据
+                    const postInCache = allPostsCache.find(p => p.id === postId);
+                    if (postInCache) {
+                        postInCache.likes = serverCount;
+                        if (!postInCache.likedUsers) postInCache.likedUsers = [];
+                        if (serverLiked) {
+                            if (!postInCache.likedUsers.includes(userId)) {
+                                postInCache.likedUsers.push(userId);
+                            }
+                        } else {
+                            const idx = postInCache.likedUsers.indexOf(userId);
+                            if (idx > -1) postInCache.likedUsers.splice(idx, 1);
+                        }
+                    }
+
+                    showToast(serverLiked ? '👍 ' + _('like') : '👎 ' + _('unlike'), 'success');
+                    console.log('[点赞系统] ✅ 服务器数据同步完成');
+                } else {
+                    // 回滚
+                    btn.textContent = currentLiked ? '❤️' : '🤍';
+                    btn.dataset.liked = currentLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', currentLiked);
+                    if (likeCountSpan) likeCountSpan.textContent = currentCount;
+
+                    console.error('[点赞系统] ❌ API失败:', result?.message);
+                    showToast('❌ 操作失败：' + (result?.message || '未知错误'), 'error');
+                }
+            } catch (error) {
+                console.error('[点赞系统] ❌ 异常:', error);
+                showToast('❌ 操作失败，请重试', 'error');
+            } finally {
+                btn.dataset.loading = 'false';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+
+            console.log('[点赞系统] ===== board点赞结束 =====');
+        }
+
+        function handleSearch() {
+            const input = document.getElementById('searchInput');
+            currentSearchQuery = input.value.trim().toLowerCase();
+            currentPage = 1;
+            renderPosts();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            currentSearchQuery = '';
+            currentPage = 1;
+            renderPosts();
+        }
+
+        function handleSortChange() {
+            const select = document.getElementById('sortOrder');
+            currentSortOrder = select.value;
+            currentPage = 1;
+            renderPosts();
+        }
+
+        // ============================================================
+        //  发帖表单
+        // ============================================================
+
+        document.getElementById('postForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const title = document.getElementById('postTitle').value.trim();
+            const content = simplemde ? simplemde.value().trim() : document.getElementById('postContent').value.trim();
+            const anonymous = document.getElementById('postAnonymous').checked;
+            const fileInput = document.getElementById('postFile');
+
+            if (!title) { showToast(_('pleaseTitle'), 'error'); return; }
+            if (!content) { showToast(_('pleaseContent'), 'error'); return; }
+
+            let user = getCurrentUser();
+            if (!user || !user.loggedIn) {
+                const result = await DB.anonymousLogin();
+                if (result.success) {
+                    user = result.user;
+                    renderUserNav();
+                    showToast('🔒 已自动创建匿名身份', 'success');
+                    document.getElementById('postAnonymous').checked = true;
+                } else {
+                    showToast('❌ 创建匿名身份失败，请稍后重试', 'error');
+                    return;
+                }
+            } else if (user.anonymous) {
+                document.getElementById('postAnonymous').checked = true;
+            }
+
+            const files = fileInput.files;
+            if (files.length > 0) {
+                for (let i = 0; i < files.length; i++) {
+                    const validation = validateFile(files[i]);
+                    if (!validation.valid) {
+                        showToast(validation.message, 'error');
+                        return;
+                    }
+                }
+            }
+
+            const attachments = [];
+            let processed = 0;
+
+            if (files.length > 0) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    reader.onload = async function (e) {
+                        attachments.push({ name: file.name, size: file.size, type: file.type, data: e.target.result });
+                        processed++;
+                        if (processed === files.length) {
+                            await saveNewPost(title, content, anonymous, user, attachments);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            } else {
+                await saveNewPost(title, content, anonymous, user, attachments);
+            }
+        });
+
+        async function saveNewPost(title, content, anonymous, user, attachments) {
+            try {
+                let authorName = user ? user.username : '匿名用户';
+                let isAnonymous = anonymous || !!(user && user.anonymous);
+
+                if (isAnonymous) {
+                    if (user && user.anonymous) {
+                        authorName = user.username;
+                    } else {
+                        authorName = generateAnonymousUsername();
+                    }
+                }
+
+                const postData = {
+                    title: title,
+                    content: content,
+                    author: authorName,
+                    anonymous: isAnonymous,
+                    attachments: attachments || [],
+                    boardId: currentBoardId,
+                    timestamp: Date.now(),
+                    replies: 0,
+                    views: 0,
+                    likes: 0,
+                    likedUsers: [],
+                    replyList: []
+                };
+
+                const result = await DB.addPost(currentBoardId, postData);
+                if (result && result.success !== false) {
+                    showToast(_('postPublished'), 'success');
+                    clearForm();
+                    currentSearchQuery = '';
+                    document.getElementById('searchInput').value = '';
+                    // 重新加载帖子列表
+                    await loadPosts();
+                    window.scrollTo({ top: document.getElementById('postList').offsetTop - 80, behavior: 'smooth' });
+                } else {
+                    showToast('❌ 发布失败，请重试', 'error');
+                }
+            } catch (error) {
+                console.error('发布帖子失败:', error);
+                showToast('❌ 发布失败：' + error.message, 'error');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('postTitle').value = '';
+            if (simplemde) {
+                simplemde.value('');
+            } else {
+                document.getElementById('postContent').value = '';
+            }
+            document.getElementById('postFile').value = '';
+            document.getElementById('filePreview').innerHTML = '';
+            document.getElementById('postAnonymous').checked = false;
+            document.getElementById('postNotify').checked = false;
+        }
+
+        // ============================================================
+        //  点赞事件绑定
+        // ============================================================
+
+        function bindLikeEvents() {
+            console.log('[事件绑定] 绑定点赞事件...');
+
+            document.removeEventListener('click', handleLikeClick);
+            document.addEventListener('click', handleLikeClick);
+
+            console.log('[事件绑定] ✅ 点赞事件绑定完成');
+        }
+
+        function handleLikeClick(e) {
+            const btn = e.target.closest('.like-btn');
+            if (btn) {
+                e.stopPropagation();
+                e.preventDefault();
+                const postId = btn.getAttribute('data-post-id');
+                if (postId) {
+                    console.log('[事件] 点赞按钮被点击, postId:', postId);
+                    toggleLike(postId, btn);
+                } else {
+                    console.error('[事件] 按钮没有 data-post-id 属性');
+                }
+            }
+        }
+
+        // ============================================================
+        //  初始化 - 使用 DOMContentLoaded + async/await
+        // ============================================================
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            try {
+                console.log('🚀 board.html DOMContentLoaded 开始...');
+
+                // 1. 检查 DB 是否加载
+                if (typeof DB === 'undefined') {
+                    console.log('⏳ 等待 DB 加载...');
+                    let retries = 0;
+                    while (retries < 10 && typeof DB === 'undefined') {
+                        await new Promise(resolve => setTimeout(resolve, 200));
+                        retries++;
+                    }
+                    if (typeof DB === 'undefined') {
+                        console.error('❌ DB 加载失败');
+                        showToast('数据加载失败，请刷新页面', 'error');
+                        return;
+                    }
+                }
+
+                console.log('📁 DB 已加载, API_URL:', DB.API_URL || '未知');
+
+                // 2. 应用翻译
+                applyTranslation();
+                console.log('✅ 翻译应用完成');
+
+                // 3. 检查 CATEGORIES
+                if (typeof CATEGORIES === 'undefined') {
+                    console.log('⏳ 等待 CATEGORIES 数据加载...');
+                    let retries = 0;
+                    while (retries < 10 && typeof CATEGORIES === 'undefined') {
+                        await new Promise(resolve => setTimeout(resolve, 200));
+                        retries++;
+                    }
+                }
+
+                // 4. 初始化板块
+                await initBoard();
+                console.log('✅ 板块初始化完成');
+
+                // 5. 绑定点赞事件
+                bindLikeEvents();
+
+                // 6. 搜索框回车事件
+                document.getElementById('searchInput').addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') handleSearch();
+                });
+
+                // 7. 语言菜单点击外部关闭
+                document.addEventListener('click', function (e) {
+                    const menu = document.getElementById('langMenu');
+                    const btn = e.target.closest('button');
+                    if (btn && btn.id === 'langBtn') return;
+                    if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+                });
+
+                console.log('✅ board.html 加载完成');
+            } catch (error) {
+                console.error('❌ 页面加载失败:', error);
+                showToast('页面加载异常，请刷新', 'error');
+            }
+        });
+
+        // ============================================================
+        //  备用初始化
+        // ============================================================
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            console.log('⏳ DOM 已就绪，手动触发初始化...');
+            setTimeout(async function () {
+                try {
+                    if (typeof DB === 'undefined') {
+                        console.log('⏳ 等待 DB 加载...');
+                        let retries = 0;
+                        while (retries < 10 && typeof DB === 'undefined') {
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                            retries++;
+                        }
+                        if (typeof DB === 'undefined') {
+                            console.error('❌ DB 加载失败');
+                            return;
+                        }
+                    }
+                    applyTranslation();
+                    if (typeof CATEGORIES === 'undefined') {
+                        let retries = 0;
+                        while (retries < 10 && typeof CATEGORIES === 'undefined') {
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                            retries++;
+                        }
+                    }
+                    await initBoard();
+                    bindLikeEvents();
+                    document.getElementById('searchInput').addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') handleSearch();
+                    });
+                    console.log('✅ 备用初始化完成');
+                } catch (error) {
+                    console.error('❌ 备用初始化失败:', error);
+                }
+            }, 100);
+        }
+    </script>
+</body>
+
+</html>

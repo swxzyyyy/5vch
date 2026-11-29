@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 帖子详情</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+
+    <!-- ===== 引入 SimpleMDE Markdown 编辑器 ===== -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
+
+    <!-- ===== 引入 DOMPurify（安全过滤） ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+    <style>
+        /* ============================================================
+             完整样式 - 与你原来的保持一致
+             ============================================================ */
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        a {
+            color: #0000EE;
+        }
+
+        a:visited {
+            color: #551A8B;
+        }
+
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:active {
+            border-style: inset;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        input[type="text"],
+        textarea {
+            border: 1px solid #000;
+            background: #fff;
+            padding: 3px 5px;
+            font-size: 14px;
+        }
+
+        textarea {
+            font-family: sans-serif;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+
+        .reply-box {
+            border: 1px solid #000;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+
+        .attachment-full {
+            max-width: 400px;
+            max-height: 400px;
+            border: 1px solid #ccc;
+            margin: 5px 5px 0 0;
+        }
+
+        .file-link {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .reply-item {
+            margin-bottom: 8px;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 4px;
+            color: #666;
+            transition: color 0.2s;
+        }
+
+        .like-btn:hover:not(:disabled) {
+            color: #000;
+        }
+
+        .like-btn.liked {
+            color: #cc0000;
+            font-weight: bold;
+        }
+
+        .like-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .reply-like-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 0 3px;
+            color: #888;
+            transition: color 0.2s;
+        }
+
+        .reply-like-btn:hover:not(:disabled) {
+            color: #000;
+        }
+
+        .reply-like-btn.liked {
+            color: #cc0000;
+            font-weight: bold;
+        }
+
+        .reply-like-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .post-stats {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+
+        .post-actions {
+            font-size: 13px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ccc;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .post-actions a {
+            color: #666;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .post-actions a:hover {
+            color: #000;
+        }
+
+        .back-link {
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .author-link {
+            color: #0000EE;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .author-link:hover {
+            color: #cc0000;
+        }
+
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .lang-btn:active {
+            border-style: inset;
+        }
+
+        .post-content-display {
+            font-size: 15px;
+            line-height: 1.7;
+            word-wrap: break-word;
+        }
+
+        .post-content-display h1,
+        .post-content-display h2,
+        .post-content-display h3 {
+            margin: 8px 0 4px 0;
+        }
+
+        .post-content-display ul,
+        .post-content-display ol {
+            margin: 4px 0;
+            padding-left: 20px;
+        }
+
+        .post-content-display blockquote {
+            border-left: 3px solid #666;
+            padding-left: 12px;
+            margin: 6px 0;
+            color: #555;
+        }
+
+        .post-content-display pre {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            font-family: monospace;
+        }
+
+        .post-content-display code {
+            background: #f5f5f5;
+            padding: 1px 4px;
+            font-family: monospace;
+        }
+
+        .post-content-display table {
+            border-collapse: collapse;
+            margin: 6px 0;
+        }
+
+        .post-content-display table th,
+        .post-content-display table td {
+            border: 1px solid #ccc;
+            padding: 4px 8px;
+        }
+
+        .post-content-display img {
+            max-width: 100%;
+            max-height: 400px;
+        }
+
+        .reply-thread {
+            margin-left: 20px;
+            border-left: 2px solid #ddd;
+            padding-left: 15px;
+        }
+
+        .reply-item-wrapper {
+            margin-bottom: 8px;
+        }
+
+        .reply-item-wrapper.level-0 {
+            margin-left: 0;
+        }
+
+        .reply-item-wrapper.level-1 {
+            margin-left: 20px;
+        }
+
+        .reply-item-wrapper.level-2 {
+            margin-left: 40px;
+        }
+
+        .reply-item-wrapper.level-3 {
+            margin-left: 60px;
+        }
+
+        .reply-item-wrapper.level-4 {
+            margin-left: 80px;
+        }
+
+        .reply-item-wrapper.level-5 {
+            margin-left: 100px;
+        }
+
+        .reply-item-wrapper.level-6 {
+            margin-left: 120px;
+        }
+
+        .reply-quote {
+            background: #f0f0f0;
+            border-left: 3px solid #666;
+            padding: 4px 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #555;
+            border-radius: 2px;
+        }
+
+        .reply-quote .quote-author {
+            font-weight: bold;
+            color: #000;
+            font-size: 12px;
+        }
+
+        .reply-quote .quote-content {
+            margin-top: 2px;
+            word-wrap: break-word;
+            max-height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .reply-quote .quote-content.expanded {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .reply-quote .quote-toggle {
+            color: #0000EE;
+            cursor: pointer;
+            font-size: 11px;
+            text-decoration: underline;
+        }
+
+        .reply-quote .quote-toggle:hover {
+            color: #cc0000;
+        }
+
+        .reply-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+        }
+
+        .reply-toolbar select {
+            border: 1px solid #000;
+            background: #fff;
+            padding: 3px 8px;
+            font-size: 13px;
+        }
+
+        .reply-toolbar .reply-count {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .reply-actions {
+            font-size: 12px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .reply-actions a {
+            color: #666;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .reply-actions a:hover {
+            color: #000;
+        }
+
+        .reply-stats {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reply-stats span {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .reply-box .editor-toolbar {
+            border: 1px solid #000 !important;
+            background: #f0f0f0 !important;
+        }
+
+        .reply-box .editor-toolbar button {
+            background: #fff !important;
+            border: 1px solid #ccc !important;
+            border-radius: 0 !important;
+            color: #000 !important;
+        }
+
+        .reply-box .editor-toolbar button:hover {
+            background: #e0e0e0 !important;
+        }
+
+        .reply-box .CodeMirror {
+            border: 1px solid #000 !important;
+            border-top: none !important;
+            font-family: sans-serif !important;
+            background: #fff !important;
+            min-height: 100px !important;
+        }
+
+        .reply-box .CodeMirror-cursor {
+            border-left: 1px solid #000 !important;
+        }
+
+        .reply-box .editor-statusbar {
+            border: 1px solid #000 !important;
+            border-top: none !important;
+            background: #f9f9f9 !important;
+            color: #666 !important;
+            font-size: 12px !important;
+            padding: 2px 8px !important;
+        }
+
+        .reply-box .editor-toolbar .separator {
+            border-left: 1px solid #ccc !important;
+            margin: 0 4px !important;
+        }
+
+        .reply-box .editor-toolbar .fa {
+            font-size: 14px !important;
+        }
+
+        .reply-box .editor-toolbar .fa-heading,
+        .reply-box .editor-toolbar .fa-table,
+        .reply-box .editor-toolbar .fa-arrows-alt,
+        .reply-box .editor-toolbar .fa-eye,
+        .reply-box .editor-toolbar .fa-columns {
+            display: none !important;
+        }
+
+        .reply-item-wrapper.highlight-target {
+            animation: highlightPulse 1.5s ease-in-out;
+        }
+
+        @keyframes highlightPulse {
+
+            0%,
+            100% {
+                background-color: transparent;
+            }
+
+            25% {
+                background-color: #fff3cd;
+            }
+
+            50% {
+                background-color: #ffeaa7;
+            }
+
+            75% {
+                background-color: #fff3cd;
+            }
+        }
+
+        .like-area {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .like-count {
+            min-width: 16px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .post-like-area {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .post-like-area .like-count {
+            font-size: 14px;
+            min-width: 20px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 帖子加载中占位 */
+        .post-loading {
+            padding: 40px;
+            text-align: center;
+            border: 1px solid #ccc;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="boardName">板块</span> > <span
+                        id="postDetailLabel">帖子详情</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> >
+        <a href="board.html?board=" id="boardLink">板块</a> >
+        <b id="postTitleBreadcrumb">帖子</b>
+    </div>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 返回按钮 ===== -->
+    <a href="board.html?board=" id="backLink" class="back-link">← 返回板块</a>
+
+    <!-- ===== 帖子主体 ===== -->
+    <div id="postDetail">
+        <div class="post-loading">⏳ 加载中...</div>
+    </div>
+
+    <!-- ===== 回复列表 ===== -->
+    <h3 id="replyListLabel">全部回复</h3>
+
+    <!-- ===== 回复工具栏（排序） ===== -->
+    <div class="reply-toolbar">
+        <span class="reply-count" id="replyCountDisplay">共 0 条回复</span>
+        <div>
+            <span style="font-size:13px; margin-right:6px;" id="replySortLabel">排序：</span>
+            <select id="replySortOrder" onchange="handleReplySortChange()">
+                <option value="newest" id="replySortNewest">最新发布</option>
+                <option value="oldest" id="replySortOldest">最早发布</option>
+                <option value="mostLikes" id="replySortLikes">点赞最多</option>
+                <option value="leastLikes" id="replySortLeastLikes">点赞最少</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="replyList"></div>
+
+    <!-- ===== 回复表单 ===== -->
+    <a name="reply"></a>
+    <h3 id="newReplyLabel">发表回复</h3>
+    <div class="reply-box">
+        <form id="replyForm">
+            <table>
+                <tr>
+                    <td align="right" valign="top"><b id="contentLabel">内容（支持 Markdown）：</b></td>
+                    <td>
+                        <div id="replyEditorWrapper"></div>
+                        <textarea id="replyContent" style="display:none;"></textarea>
+                        <input type="hidden" id="parentReplyId" value="">
+                        <input type="hidden" id="parentReplyAuthor" value="">
+                        <input type="hidden" id="parentReplyContent" value="">
+                    </td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        <div id="replyTargetInfo" style="font-size:12px; color:#666; margin-bottom:5px;"></div>
+                        <div id="replyQuotePreview"
+                            style="font-size:13px; background:#f5f5f5; padding:6px 10px; border-left:3px solid #666; margin-bottom:8px; display:none;">
+                            <div style="font-weight:bold; font-size:12px; color:#333;" id="replyQuoteAuthor"></div>
+                            <div style="color:#555; margin-top:2px; max-height:50px; overflow:hidden; text-overflow:ellipsis;"
+                                id="replyQuoteText"></div>
+                        </div>
+                        <br>
+                        <input type="checkbox" id="replyAnonymous" value="1"> <span id="anonymousReplyLabel">匿名回复</span>
+                        <br><br>
+                        <button type="submit" id="replyBtn">发表回复</button>
+                        <button type="reset" id="clearBtn">清空内容</button>
+                        <button type="button" id="cancelReplyBtn" style="display:none;"
+                            onclick="cancelReply()">取消回复</button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+    <br>
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="/about" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="/rules" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="/contact" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'postDetailLabel': '帖子详情',
+                'home': '首页',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'replyList': '全部回复',
+                'newReply': '发表回复',
+                'content': '内容（支持 Markdown）：',
+                'reply': '发表回复',
+                'clear': '清空内容',
+                'anonymousReply': '匿名回复',
+                'replyPublished': '✅ 回复成功！',
+                'pleaseReply': '❌ 请输入回复内容',
+                'postNotFound': '❌ 帖子不存在或已被删除',
+                'noPostId': '❌ 未指定帖子ID',
+                'uid': 'UID',
+                'postedAt': '发表于',
+                'views': '浏览',
+                'replies': '回复',
+                'likes': '点赞',
+                'report': '举报',
+                'favorite': '收藏',
+                'confirmReport': '确定要举报此帖吗？',
+                'confirmFavorite': '确定要收藏此帖吗？',
+                'like': '点赞',
+                'unlike': '取消点赞',
+                'noReplies': '还没有回复，来发表第一条吧！',
+                'anonymousUser': '匿名用户',
+                'quote': '引用',
+                'back': '返回板块',
+                'replyingTo': '正在回复',
+                'cancelReply': '取消回复',
+                'replySortLabel': '排序：',
+                'replySortNewest': '最新发布',
+                'replySortOldest': '最早发布',
+                'replySortLikes': '点赞最多',
+                'replySortLeastLikes': '点赞最少',
+                'repliesCount': '条回复',
+                'replyLike': '点赞回复',
+                'replyUnlike': '取消点赞回复',
+                'replyTo': '回复',
+                'quoteOf': '引用',
+                'loading': '⏳ 加载中...'
+            },
+            'en': {
+                'siteName': '5vch',
+                'postDetailLabel': 'Post Detail',
+                'home': 'Home',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'replyList': 'All Replies',
+                'newReply': 'New Reply',
+                'content': 'Content (Markdown supported):',
+                'reply': 'Reply',
+                'clear': 'Clear',
+                'anonymousReply': 'Reply anonymously',
+                'replyPublished': '✅ Reply published successfully!',
+                'pleaseReply': '❌ Please enter reply content',
+                'postNotFound': '❌ Post not found or has been deleted',
+                'noPostId': '❌ No post ID specified',
+                'uid': 'UID',
+                'postedAt': 'Posted at',
+                'views': 'views',
+                'replies': 'replies',
+                'likes': 'likes',
+                'report': 'Report',
+                'favorite': 'Favorite',
+                'confirmReport': 'Are you sure you want to report this post?',
+                'confirmFavorite': 'Are you sure you want to favorite this post?',
+                'like': 'Like',
+                'unlike': 'Unlike',
+                'noReplies': 'No replies yet. Be the first to reply!',
+                'anonymousUser': 'Anonymous',
+                'quote': 'Quote',
+                'back': 'Back to Board',
+                'replyingTo': 'Replying to',
+                'cancelReply': 'Cancel Reply',
+                'replySortLabel': 'Sort:',
+                'replySortNewest': 'Newest',
+                'replySortOldest': 'Oldest',
+                'replySortLikes': 'Most Liked',
+                'replySortLeastLikes': 'Least Liked',
+                'repliesCount': 'replies',
+                'replyLike': 'Like reply',
+                'replyUnlike': 'Unlike reply',
+                'replyTo': 'Reply to',
+                'quoteOf': 'Quote of',
+                'loading': '⏳ Loading...'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+            document.getElementById('langZh').textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+            document.getElementById('langEn').textContent = currentLang === 'en' ? 'English ✓' : 'English';
+            document.getElementById('langZh').style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal';
+            document.getElementById('langEn').style.fontWeight = currentLang === 'en' ? 'bold' : 'normal';
+
+            document.getElementById('siteName').textContent = _('siteName');
+            document.getElementById('postDetailLabel').textContent = _('postDetailLabel');
+            document.getElementById('homeLink').textContent = _('home');
+            document.getElementById('aboutLink').textContent = _('about');
+            document.getElementById('rulesLink').textContent = _('rules');
+            document.getElementById('contactLink').textContent = _('contact');
+            document.getElementById('aiNotice').textContent = _('aiNotice');
+            document.getElementById('langBtn').textContent = _('langBtn');
+            document.getElementById('replyListLabel').textContent = _('replyList');
+            document.getElementById('newReplyLabel').textContent = _('newReply');
+            document.getElementById('contentLabel').textContent = _('content');
+            document.getElementById('replyBtn').textContent = _('reply');
+            document.getElementById('clearBtn').textContent = _('clear');
+            document.getElementById('anonymousReplyLabel').textContent = _('anonymousReply');
+            document.getElementById('cancelReplyBtn').textContent = _('cancelReply');
+
+            document.getElementById('replySortLabel').textContent = _('replySortLabel');
+            document.getElementById('replySortNewest').textContent = _('replySortNewest');
+            document.getElementById('replySortOldest').textContent = _('replySortOldest');
+            document.getElementById('replySortLikes').textContent = _('replySortLikes');
+            document.getElementById('replySortLeastLikes').textContent = _('replySortLeastLikes');
+
+            renderUserNav();
+
+            const user = getCurrentUser();
+            if (user && user.anonymous) {
+                document.getElementById('replyAnonymous').checked = true;
+            }
+        }
+
+        // ============================================================
+        //  UID 生成函数
+        // ============================================================
+
+        function generateUID(username) {
+            if (!username) return '######';
+            if (username.startsWith('匿名用户_')) {
+                return '######';
+            }
+            let hash = 0;
+            for (let i = 0; i < username.length; i++) {
+                const char = username.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            const uid = Math.abs(hash) % 900000 + 100000;
+            return uid.toString();
+        }
+
+        // ============================================================
+        //  生成匿名用户名
+        // ============================================================
+
+        function generateAnonymousUsername() {
+            const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+            let result = '';
+            for (let i = 0; i < 4; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return '匿名用户_' + result;
+        }
+
+        // ============================================================
+        //  用户导航（支持匿名用户）
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const anonData = sessionStorage.getItem('5vch_anonymous');
+                if (anonData) {
+                    const anon = JSON.parse(anonData);
+                    if (anon && anon.loggedIn) {
+                        return anon;
+                    }
+                }
+                const data = localStorage.getItem('5vch_user');
+                if (data) {
+                    const user = JSON.parse(data);
+                    if (user && user.loggedIn) {
+                        return user;
+                    }
+                }
+                return null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            const avatar = user && user.avatar ? user.avatar : '👤';
+
+            if (user && user.loggedIn) {
+                const isAnon = user.anonymous || false;
+                const displayName = isAnon ? '👤 ' + user.username : user.username;
+                nav.innerHTML = `
+                    <span style="font-size:14px;">
+                        <span style="font-size:18px;">${avatar}</span>
+                        ${_('welcome')}，<b>${displayName}</b>${isAnon ? ' <span style="font-size:11px;color:#999;">(临时)</span>' : ''}
+                    </span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                sessionStorage.removeItem('5vch_anonymous');
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  安全渲染 Markdown
+        // ============================================================
+
+        function renderMarkdown(markdown) {
+            if (!markdown) return '';
+
+            let html = '';
+            try {
+                html = markdown
+                    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+                    .replace(/\*(.*?)\*/g, '<i>$1</i>')
+                    .replace(/~~(.*?)~~/g, '<s>$1</s>')
+                    .replace(/`(.*?)`/g, '<code>$1</code>')
+                    .replace(/^### (.*?)$/gm, '<h3>$1</h3>')
+                    .replace(/^## (.*?)$/gm, '<h2>$1</h2>')
+                    .replace(/^# (.*?)$/gm, '<h1>$1</h1>')
+                    .replace(/^> (.*?)$/gm, '<blockquote>$1</blockquote>')
+                    .replace(/^\- (.*?)$/gm, '<li>$1</li>')
+                    .replace(/^[0-9]+\. (.*?)$/gm, '<li>$1</li>')
+                    .replace(/\n/g, '<br>');
+            } catch (e) {
+                html = markdown.replace(/\n/g, '<br>');
+            }
+
+            try {
+                if (typeof DOMPurify !== 'undefined') {
+                    return DOMPurify.sanitize(html, {
+                        ALLOWED_TAGS: [
+                            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                            'b', 'strong', 'i', 'em', 's', 'strike', 'del',
+                            'u', 'code', 'pre', 'blockquote',
+                            'ul', 'ol', 'li',
+                            'p', 'br',
+                            'a', 'img', 'span', 'div',
+                            'table', 'thead', 'tbody', 'tr', 'th', 'td',
+                            'hr'
+                        ],
+                        ALLOWED_ATTR: [
+                            'href', 'src', 'alt', 'title', 'target',
+                            'class', 'style'
+                        ]
+                    });
+                }
+                return html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+            } catch (e) {
+                return markdown.replace(/<[^>]*>/g, '');
+            }
+        }
+
+        // ============================================================
+        //  回复编辑器（简化版）
+        // ============================================================
+
+        let replyEditor = null;
+        let replyingToId = null;
+        let replyingToName = null;
+        let replyingToContent = null;
+        let currentReplySort = 'newest';
+        let allRepliesMap = {};
+
+        function initReplyEditor() {
+            const textarea = document.getElementById('replyContent');
+
+            replyEditor = new SimpleMDE({
+                element: textarea,
+                spellChecker: false,
+                toolbar: [
+                    'bold', 'italic', 'strikethrough', '|',
+                    'code', 'quote', '|',
+                    'unordered-list', 'ordered-list', '|',
+                    'link'
+                ],
+                status: ['lines', 'words'],
+                placeholder: '输入回复内容，支持 Markdown 格式...',
+                toolbarTips: {
+                    bold: '加粗',
+                    italic: '斜体',
+                    strikethrough: '删除线',
+                    code: '代码',
+                    quote: '引用',
+                    'unordered-list': '无序列表',
+                    'ordered-list': '有序列表',
+                    link: '插入链接'
+                }
+            });
+
+            const editorEl = document.querySelector('.reply-box .CodeMirror');
+            if (editorEl) {
+                editorEl.style.border = '1px solid #000';
+            }
+        }
+
+        // ============================================================
+        //  帖子详情逻辑（使用 PHP API）
+        // ============================================================
+
+        let currentBoardId = null;
+        let currentPostId = null;
+        let currentPost = null;
+        let isPostLoaded = false;
+
+        // ============================================================
+        //  initPostDetail - 返回 Promise
+        // ============================================================
+
+        async function initPostDetail() {
+            console.log('[初始化] 开始初始化帖子详情...');
+
+            currentBoardId = getUrlParam('board');
+            currentPostId = getUrlParam('id');
+
+            if (!currentBoardId || !currentPostId) {
+                console.warn('[初始化] 缺少参数');
+                document.getElementById('postDetail').innerHTML = `<div style="color:#999;">${_('noPostId')}</div>`;
+                isPostLoaded = false;
+                return;
+            }
+
+            // 设置面包屑 - 使用 ALL_BOARDS 而不是 getBoardConfig
+            const boardConfig = ALL_BOARDS.find(b => b.id === currentBoardId);
+            if (boardConfig) {
+                const category = CATEGORIES[boardConfig.categoryId];
+                const displayName = category ? category.icon + ' ' + category.name : boardConfig.name;
+                const categoryName = category ? category.name : boardConfig.categoryId || '分类';
+
+                document.getElementById('boardName').textContent = displayName;
+                document.getElementById('boardLink').href = 'board.html?category=' + (category ? category.id : '') + '&board=' +
+                    currentBoardId;
+                document.getElementById('boardLink').textContent = `${categoryName}, ${boardConfig.name}`;
+                document.getElementById('backLink').href = 'board.html?category=' + (category ? category.id : '') + '&board=' +
+                    currentBoardId;
+                document.getElementById('backLink').textContent = '← ' + _('back');
+            }
+
+            // 初始化编辑器
+            if (typeof SimpleMDE !== 'undefined') {
+                initReplyEditor();
+            }
+
+            // 等待帖子数据加载完成
+            await renderPostDetail();
+            isPostLoaded = true;
+            console.log('[初始化] ✅ 帖子详情初始化完成');
+        }
+
+        // ============================================================
+        //  renderPostDetail - 修复版
+        // ============================================================
+
+        async function renderPostDetail() {
+            console.log('[帖子详情] 开始加载帖子:', currentPostId);
+
+            try {
+                const result = await DB.getPostById(currentPostId);
+                console.log('[帖子详情] API 返回:', result);
+
+                // 检查是否返回错误
+                if (result && result.success === false) {
+                    console.log('[帖子详情] 帖子不存在:', result.message);
+                    document.getElementById('postDetail').innerHTML = `<div style="color:#999;">${_('postNotFound')}</div>`;
+                    currentPost = null;
+                    return;
+                }
+
+                // 提取帖子数据
+                if (result && result.id) {
+                    currentPost = result;
+                } else if (result && result.success && result.post) {
+                    currentPost = result.post;
+                } else {
+                    console.log('[帖子详情] 未找到帖子数据');
+                    document.getElementById('postDetail').innerHTML = `<div style="color:#999;">${_('postNotFound')}</div>`;
+                    currentPost = null;
+                    return;
+                }
+
+                if (!currentPost) {
+                    console.log('[帖子详情] 帖子为空');
+                    document.getElementById('postDetail').innerHTML = `<div style="color:#999;">${_('postNotFound')}</div>`;
+                    return;
+                }
+
+                console.log('[帖子详情] ✅ 帖子加载成功:', currentPost.title);
+
+                // 更新页面标题
+                document.getElementById('postTitleBreadcrumb').textContent = currentPost.title;
+
+                // 构建回复映射
+                buildRepliesMap(currentPost.replyList || []);
+
+                // 渲染帖子内容
+                renderPostContent();
+
+                // 渲染回复列表
+                renderReplies();
+
+                // 初始化点赞状态
+                initLikeStates();
+
+                console.log('[帖子详情] ✅ 渲染完成');
+            } catch (error) {
+                console.error('[帖子详情] ❌ 加载失败:', error);
+                document.getElementById('postDetail').innerHTML = `<div style="color:#999;">加载失败，请刷新重试</div>`;
+                currentPost = null;
+            }
+        }
+
+        // 构建回复映射
+        function buildRepliesMap(replyList) {
+            allRepliesMap = {};
+
+            function traverse(list) {
+                for (const reply of list) {
+                    allRepliesMap[reply.id] = reply;
+                    if (reply.replies && reply.replies.length > 0) {
+                        traverse(reply.replies);
+                    }
+                }
+            }
+            traverse(replyList);
+        }
+
+        // ============================================================
+        //  初始化点赞状态
+        // ============================================================
+
+        function initLikeStates() {
+            const user = getCurrentUser();
+            const userId = user ? user.username : 'guest';
+
+            // 帖子点赞状态
+            const postBtn = document.getElementById('postLikeBtn');
+            if (postBtn && currentPost) {
+                const isLiked = currentPost.likedUsers && currentPost.likedUsers.includes(userId);
+                postBtn.dataset.liked = isLiked ? 'true' : 'false';
+                postBtn.classList.toggle('liked', isLiked);
+                postBtn.textContent = isLiked ? '❤️' : '🤍';
+                postBtn.disabled = false;
+                postBtn.style.opacity = '1';
+            }
+
+            // 回复点赞状态
+            document.querySelectorAll('.reply-like-btn').forEach(btn => {
+                const replyId = btn.dataset.replyId;
+                if (replyId && allRepliesMap[replyId]) {
+                    const reply = allRepliesMap[replyId];
+                    const isLiked = reply.likedUsers && reply.likedUsers.includes(userId);
+                    btn.dataset.liked = isLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', isLiked);
+                    btn.textContent = isLiked ? '❤️' : '🤍';
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }
+            });
+        }
+
+        // ============================================================
+        //  渲染帖子内容
+        // ============================================================
+
+        function renderPostContent() {
+            if (!currentPost) return;
+
+            const dateStr = formatDate(currentPost.timestamp);
+            const user = getCurrentUser();
+            const userId = user ? user.username : 'guest';
+            const isLiked = currentPost.likedUsers && currentPost.likedUsers.includes(userId);
+
+            let attHtml = '';
+            if (currentPost.attachments && currentPost.attachments.length > 0) {
+                attHtml = '<div style="margin:15px 0;">';
+                currentPost.attachments.forEach(att => {
+                    if (att.type && att.type.startsWith('image/')) {
+                        attHtml +=
+                            `<img src="${att.data}" class="attachment-full" style="display:block; margin-bottom:5px;">`;
+                    } else {
+                        attHtml +=
+                            `<span class="file-link">📎 ${att.name} (${(att.size / 1024).toFixed(1)}KB)</span> `;
+                    }
+                });
+                attHtml += '</div>';
+            }
+
+            const authorName = currentPost.author || _('anonymousUser');
+            const authorLink = currentPost.anonymous ?
+                '<span>' + authorName + '</span>' :
+                `<a href="user.html?user=${encodeURIComponent(currentPost.author)}" class="author-link">${authorName}</a>`;
+
+            const postUid = currentPost.anonymous ? '######' : generateUID(currentPost.author);
+            const renderedContent = renderMarkdown(currentPost.content || '');
+
+            document.getElementById('postDetail').innerHTML = `
+                <table border="1" cellpadding="10" width="100%">
+                    <tr>
+                        <td width="15%" valign="top" style="background:#f5f5f5;">
+                            <b>${authorLink}</b><br>
+                            <span style="font-size:12px; color:#666;">${_('uid')}: ${postUid}</span>
+                        </td>
+                        <td valign="top">
+                            <h2 style="margin-top:0;">${currentPost.title}</h2>
+                            <div style="font-size:12px; color:#666; margin-bottom:8px;">
+                                ${_('postedAt')} ${dateStr}
+                            </div>
+                            <div class="post-stats">
+                                <span>👁 ${currentPost.views || 0}</span>
+                                <span>💬 ${currentPost.replies || 0}</span>
+                                <span class="post-like-area">
+                                    <button class="like-btn ${isLiked ? 'liked' : ''}" 
+                                            id="postLikeBtn" 
+                                            data-post-id="${currentPost.id}"
+                                            data-liked="${isLiked ? 'true' : 'false'}"
+                                            data-loading="false"
+                                            type="button">
+                                        ${isLiked ? '❤️' : '🤍'}
+                                    </button>
+                                    <span class="like-count" id="postLikeCount">${currentPost.likes || 0}</span>
+                                </span>
+                            </div>
+                            <div class="post-content-display" style="margin-top:10px;">
+                                ${renderedContent}
+                            </div>
+                            ${attHtml}
+                            <div class="post-actions">
+                                <a href="#reply" onclick="setReplyTarget(null, null, null); return false;">${_('reply')}</a>
+                                <a href="#" onclick="return confirm('${_('confirmReport')}')">${_('report')}</a>
+                                <a href="#" onclick="return confirm('${_('confirmFavorite')}')">${_('favorite')}</a>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                <br>
+            `;
+        }
+
+        // ============================================================
+        //  渲染回复（支持嵌套）
+        // ============================================================
+
+        function renderReplies() {
+            const replies = currentPost.replyList || [];
+            const listEl = document.getElementById('replyList');
+            const countEl = document.getElementById('replyCountDisplay');
+
+            if (!replies || replies.length === 0) {
+                listEl.innerHTML =
+                    `<div style="padding:20px; text-align:center; border:1px solid #ccc; color:#999;">${_('noReplies')}</div>`;
+                countEl.textContent = '共 0 ' + _('repliesCount');
+                return;
+            }
+
+            const sortedReplies = sortReplies(replies, currentReplySort);
+            countEl.textContent = '共 ' + sortedReplies.length + ' ' + _('repliesCount');
+
+            let html = '';
+            sortedReplies.forEach((reply) => {
+                html += renderReplyTree(reply, 0);
+            });
+            listEl.innerHTML = html;
+
+            // 重新初始化回复点赞状态
+            setTimeout(() => initLikeStates(), 50);
+
+            // 如果有回复目标，高亮并滚动
+            if (replyingToId) {
+                const targetEl = document.querySelector(`.reply-item-wrapper[data-reply-id="${replyingToId}"]`);
+                if (targetEl) {
+                    targetEl.classList.add('highlight-target');
+                    setTimeout(() => {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                }
+            }
+        }
+
+        // 递归渲染回复树
+        function renderReplyTree(reply, depth) {
+            const dateStr = formatDate(reply.timestamp);
+            const authorName = reply.author || _('anonymousUser');
+            const authorLink = reply.anonymous ?
+                '<span>' + authorName + '</span>' :
+                `<a href="user.html?user=${encodeURIComponent(reply.author)}" class="author-link">${authorName}</a>`;
+
+            const renderedReply = renderMarkdown(reply.content || '');
+            const levelClass = depth > 6 ? 'level-6' : 'level-' + depth;
+            const borderColor = depth === 0 ? '#000' : (depth === 1 ? '#888' : '#ccc');
+
+            const replyUid = reply.anonymous ? '######' : generateUID(reply.author);
+
+            const user = getCurrentUser();
+            const userId = user ? user.username : 'guest';
+            const isLiked = reply.likedUsers && reply.likedUsers.includes(userId);
+            const likeCount = reply.likes || 0;
+
+            let quoteHtml = '';
+            let parentReply = null;
+            if (reply.parentId && allRepliesMap[reply.parentId]) {
+                parentReply = allRepliesMap[reply.parentId];
+                const parentAuthor = parentReply.author || _('anonymousUser');
+                const parentContent = parentReply.content || '';
+                const truncatedContent = parentContent.length > 100 ? parentContent.substring(0, 100) + '...' : parentContent;
+                const parentDisplayName = parentReply.anonymous ? _('anonymousUser') : parentAuthor;
+
+                quoteHtml = `
+                    <div class="reply-quote">
+                        <div class="quote-author">${_('replyTo')} @${parentDisplayName}：</div>
+                        <div class="quote-content">${renderMarkdown(truncatedContent)}</div>
+                    </div>
+                `;
+            }
+
+            let html = `
+                <div class="reply-item-wrapper ${levelClass}" data-reply-id="${reply.id}">
+                    <table border="1" cellpadding="8" width="100%" class="reply-item" style="border-color: ${borderColor};">
+                        <tr>
+                            <td width="12%" valign="top" style="background:${depth > 0 ? '#fcfcfc' : '#f9f9f9'};">
+                                <b>${authorLink}</b><br>
+                                <span style="font-size:12px; color:#666;">UID: ${replyUid}</span>
+                            </td>
+                            <td valign="top">
+                                <div style="font-size:12px; color:#666; margin-bottom:5px;">${dateStr}</div>
+                                ${quoteHtml}
+                                <div class="post-content-display" style="font-size:14px; line-height:1.6;">
+                                    ${renderedReply}
+                                </div>
+                                <div class="reply-actions">
+                                    <a href="#reply" onclick="setReplyTarget('${reply.id}', '${authorName}', '${reply.content ? reply.content.replace(/'/g, "\\'") : ''}'); return false;">${_('reply')}</a>
+                                    <span class="reply-stats">
+                                        <span>
+                                            <button class="reply-like-btn ${isLiked ? 'liked' : ''}" 
+                                                    data-reply-id="${reply.id}"
+                                                    data-liked="${isLiked ? 'true' : 'false'}"
+                                                    data-loading="false"
+                                                    title="${isLiked ? _('replyUnlike') : _('replyLike')}">
+                                                ${isLiked ? '❤️' : '🤍'}
+                                            </button>
+                                            <span class="reply-like-count">${likeCount}</span>
+                                        </span>
+                                    </span>
+                                    <a href="#" onclick="return confirm('${_('confirmReport')}')">${_('report')}</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+
+            if (reply.replies && reply.replies.length > 0) {
+                const sortedChildren = sortReplies(reply.replies, currentReplySort);
+                sortedChildren.forEach((child) => {
+                    html += renderReplyTree(child, depth + 1);
+                });
+            }
+
+            return html;
+        }
+
+        // ============================================================
+        //  回复排序函数
+        // ============================================================
+
+        function sortReplies(replies, sortOrder) {
+            const sorted = [...replies];
+            switch (sortOrder) {
+                case 'newest':
+                    sorted.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    break;
+                case 'oldest':
+                    sorted.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                    break;
+                case 'mostLikes':
+                    sorted.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                    break;
+                case 'leastLikes':
+                    sorted.sort((a, b) => (a.likes || 0) - (b.likes || 0));
+                    break;
+                default:
+                    sorted.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            }
+            return sorted;
+        }
+
+        function handleReplySortChange() {
+            const select = document.getElementById('replySortOrder');
+            currentReplySort = select.value;
+            renderReplies();
+        }
+
+        // ============================================================
+        //  设置回复目标（支持引用显示）
+        // ============================================================
+
+        function setReplyTarget(replyId, authorName, replyContent) {
+            replyingToId = replyId;
+            replyingToName = authorName;
+            replyingToContent = replyContent || '';
+
+            document.getElementById('parentReplyId').value = replyId || '';
+            document.getElementById('parentReplyAuthor').value = authorName || '';
+            document.getElementById('parentReplyContent').value = replyContent || '';
+
+            const infoEl = document.getElementById('replyTargetInfo');
+            const cancelBtn = document.getElementById('cancelReplyBtn');
+            const quotePreview = document.getElementById('replyQuotePreview');
+            const quoteAuthor = document.getElementById('replyQuoteAuthor');
+            const quoteText = document.getElementById('replyQuoteText');
+
+            if (replyId && authorName) {
+                infoEl.textContent = _('replyingTo') + '：' + authorName;
+                cancelBtn.style.display = 'inline-block';
+
+                if (replyContent) {
+                    const truncated = replyContent.length > 200 ? replyContent.substring(0, 200) + '...' : replyContent;
+                    quoteAuthor.textContent = _('quoteOf') + ' @' + authorName + '：';
+                    quoteText.textContent = truncated;
+                    quotePreview.style.display = 'block';
+                } else {
+                    quotePreview.style.display = 'none';
+                }
+            } else {
+                infoEl.textContent = '';
+                cancelBtn.style.display = 'none';
+                quotePreview.style.display = 'none';
+            }
+
+            if (replyEditor) {
+                replyEditor.codemirror.focus();
+            }
+        }
+
+        function cancelReply() {
+            replyingToId = null;
+            replyingToName = null;
+            replyingToContent = null;
+            document.getElementById('parentReplyId').value = '';
+            document.getElementById('parentReplyAuthor').value = '';
+            document.getElementById('parentReplyContent').value = '';
+            document.getElementById('replyTargetInfo').textContent = '';
+            document.getElementById('cancelReplyBtn').style.display = 'none';
+            document.getElementById('replyQuotePreview').style.display = 'none';
+        }
+
+        // ============================================================
+        //  帖子点赞功能 - 彻底修复版
+        // ============================================================
+
+        async function togglePostLike() {
+            console.log('[点赞系统] ===== 帖子点赞开始 =====');
+            console.log('[点赞系统] currentPostId:', currentPostId);
+            console.log('[点赞系统] currentPost:', currentPost ? '存在' : '为空');
+
+            // 如果 currentPost 为空，等待加载
+            if (!currentPost) {
+                console.log('[点赞系统] ⏳ currentPost 为空，尝试重新加载...');
+                await renderPostDetail();
+                if (!currentPost) {
+                    showToast('帖子数据加载中，请稍后再试', 'error');
+                    return;
+                }
+            }
+
+            const btn = document.getElementById('postLikeBtn');
+            console.log('[点赞系统] btn 元素:', btn ? '存在' : '为空');
+
+            if (!btn) {
+                console.error('[点赞系统] ❌ 未找到点赞按钮，尝试重新渲染...');
+                renderPostContent();
+                const newBtn = document.getElementById('postLikeBtn');
+                if (!newBtn) {
+                    showToast('页面加载中，请稍后再试', 'error');
+                    return;
+                }
+                // 使用新按钮继续
+                return togglePostLike();
+            }
+
+            // 防止重复点击
+            if (btn.dataset.loading === 'true') {
+                console.log('[点赞系统] ⏳ 正在处理中，忽略重复点击');
+                return;
+            }
+
+            const user = getCurrentUser();
+            const userId = user ? user.username : 'guest';
+            console.log('[点赞系统] 当前用户:', userId);
+
+            // 如果用户未登录，尝试匿名登录
+            if (!user || !user.loggedIn) {
+                console.log('[点赞系统] 用户未登录，尝试匿名登录...');
+                const result = await DB.anonymousLogin();
+                if (result.success) {
+                    renderUserNav();
+                    showToast('🔒 已自动创建匿名身份', 'success');
+                    // 重新初始化点赞状态
+                    initLikeStates();
+                    // 重新获取当前用户
+                    const newUser = getCurrentUser();
+                    if (!newUser) {
+                        showToast('请刷新页面后重试', 'error');
+                        return;
+                    }
+                } else {
+                    showToast('❌ 创建匿名身份失败，请稍后重试', 'error');
+                    return;
+                }
+            }
+
+            btn.dataset.loading = 'true';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+
+            try {
+                // 获取当前状态
+                const currentLiked = btn.dataset.liked === 'true';
+                const likeSpan = document.getElementById('postLikeCount') || btn.parentElement.querySelector('.like-count');
+                const currentCount = likeSpan ? parseInt(likeSpan.textContent) || 0 : 0;
+
+                console.log('[点赞系统] 当前状态: liked=', currentLiked, 'count=', currentCount);
+
+                // 乐观更新
+                const newLiked = !currentLiked;
+                const newCount = newLiked ? currentCount + 1 : Math.max(0, currentCount - 1);
+                btn.textContent = newLiked ? '❤️' : '🤍';
+                btn.dataset.liked = newLiked ? 'true' : 'false';
+                btn.classList.toggle('liked', newLiked);
+                if (likeSpan) likeSpan.textContent = newCount;
+
+                console.log('[点赞系统] 🔄 乐观更新: liked=', newLiked, 'count=', newCount);
+
+                // 调用API
+                const result = await DB.toggleLike(currentPostId, userId);
+                console.log('[点赞系统] 📡 API返回:', JSON.stringify(result));
+
+                if (result && result.success) {
+                    // 用服务器数据修正
+                    const serverLiked = result.liked;
+                    const serverCount = result.likes || 0;
+
+                    btn.textContent = serverLiked ? '❤️' : '🤍';
+                    btn.dataset.liked = serverLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', serverLiked);
+                    if (likeSpan) likeSpan.textContent = serverCount;
+
+                    // 更新 currentPost 数据
+                    if (currentPost) {
+                        currentPost.likes = serverCount;
+                        if (!currentPost.likedUsers) currentPost.likedUsers = [];
+                        if (serverLiked) {
+                            if (!currentPost.likedUsers.includes(userId)) {
+                                currentPost.likedUsers.push(userId);
+                            }
+                        } else {
+                            const idx = currentPost.likedUsers.indexOf(userId);
+                            if (idx > -1) currentPost.likedUsers.splice(idx, 1);
+                        }
+                    }
+
+                    showToast(serverLiked ? '👍 ' + _('like') : '👎 ' + _('unlike'), 'success');
+                    console.log('[点赞系统] ✅ 服务器数据同步完成');
+                } else {
+                    // 回滚
+                    btn.textContent = currentLiked ? '❤️' : '🤍';
+                    btn.dataset.liked = currentLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', currentLiked);
+                    if (likeSpan) likeSpan.textContent = currentCount;
+                    showToast('❌ 操作失败：' + (result?.message || '未知错误'), 'error');
+                    console.error('[点赞系统] ❌ API失败:', result);
+                }
+            } catch (error) {
+                console.error('[点赞系统] ❌ 异常:', error);
+                showToast('❌ 操作失败，请重试', 'error');
+            } finally {
+                btn.dataset.loading = 'false';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+
+            console.log('[点赞系统] ===== 帖子点赞结束 =====');
+        }
+
+        // ============================================================
+        //  回复点赞功能 - 彻底修复版
+        // ============================================================
+
+        async function toggleReplyLike(replyId) {
+            console.log('[点赞系统] ===== 回复点赞开始 =====');
+            console.log('[点赞系统] replyId:', replyId);
+
+            if (!replyId) {
+                console.error('[点赞系统] ❌ replyId 为空');
+                return;
+            }
+
+            // 如果 currentPost 为空，等待加载
+            if (!currentPost) {
+                console.log('[点赞系统] ⏳ currentPost 为空，尝试重新加载...');
+                await renderPostDetail();
+                if (!currentPost) {
+                    showToast('帖子数据加载中，请稍后再试', 'error');
+                    return;
+                }
+            }
+
+            const btn = document.querySelector(`.reply-like-btn[data-reply-id="${replyId}"]`);
+            console.log('[点赞系统] btn 元素:', btn ? '存在' : '为空');
+
+            if (!btn) {
+                console.error('[点赞系统] ❌ 未找到回复点赞按钮，尝试重新渲染...');
+                renderReplies();
+                const newBtn = document.querySelector(`.reply-like-btn[data-reply-id="${replyId}"]`);
+                if (!newBtn) {
+                    showToast('页面加载中，请稍后再试', 'error');
+                    return;
+                }
+                return toggleReplyLike(replyId);
+            }
+
+            // 防止重复点击
+            if (btn.dataset.loading === 'true') {
+                console.log('[点赞系统] ⏳ 正在处理中');
+                return;
+            }
+
+            const user = getCurrentUser();
+            const userId = user ? user.username : 'guest';
+            console.log('[点赞系统] 当前用户:', userId);
+
+            // 如果用户未登录，尝试匿名登录
+            if (!user || !user.loggedIn) {
+                console.log('[点赞系统] 用户未登录，尝试匿名登录...');
+                const result = await DB.anonymousLogin();
+                if (result.success) {
+                    renderUserNav();
+                    showToast('🔒 已自动创建匿名身份', 'success');
+                    const newUser = getCurrentUser();
+                    if (!newUser) {
+                        showToast('请刷新页面后重试', 'error');
+                        return;
+                    }
+                } else {
+                    showToast('❌ 创建匿名身份失败，请稍后重试', 'error');
+                    return;
+                }
+            }
+
+            btn.dataset.loading = 'true';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+
+            try {
+                const currentLiked = btn.dataset.liked === 'true';
+                const countSpan = btn.parentElement.querySelector('.reply-like-count');
+                const currentCount = countSpan ? parseInt(countSpan.textContent) || 0 : 0;
+
+                const newLiked = !currentLiked;
+                const newCount = newLiked ? currentCount + 1 : Math.max(0, currentCount - 1);
+                btn.textContent = newLiked ? '❤️' : '🤍';
+                btn.dataset.liked = newLiked ? 'true' : 'false';
+                btn.classList.toggle('liked', newLiked);
+                if (countSpan) countSpan.textContent = newCount;
+
+                console.log('[点赞系统] 🔄 乐观更新: liked=', newLiked);
+
+                const result = await DB.toggleReplyLike(currentPostId, replyId, userId);
+                console.log('[点赞系统] 📡 API返回:', JSON.stringify(result));
+
+                if (result && result.success) {
+                    const serverLiked = result.liked;
+                    const serverCount = result.likes || 0;
+
+                    btn.textContent = serverLiked ? '❤️' : '🤍';
+                    btn.dataset.liked = serverLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', serverLiked);
+                    if (countSpan) countSpan.textContent = serverCount;
+
+                    if (allRepliesMap[replyId]) {
+                        allRepliesMap[replyId].likes = serverCount;
+                        if (!allRepliesMap[replyId].likedUsers) allRepliesMap[replyId].likedUsers = [];
+                        if (serverLiked) {
+                            if (!allRepliesMap[replyId].likedUsers.includes(userId)) {
+                                allRepliesMap[replyId].likedUsers.push(userId);
+                            }
+                        } else {
+                            const idx = allRepliesMap[replyId].likedUsers.indexOf(userId);
+                            if (idx > -1) allRepliesMap[replyId].likedUsers.splice(idx, 1);
+                        }
+                    }
+
+                    showToast(serverLiked ? '👍 ' + _('replyLike') : '👎 ' + _('replyUnlike'), 'success');
+                    console.log('[点赞系统] ✅ 服务器数据同步完成');
+                } else {
+                    btn.textContent = currentLiked ? '❤️' : '🤍';
+                    btn.dataset.liked = currentLiked ? 'true' : 'false';
+                    btn.classList.toggle('liked', currentLiked);
+                    if (countSpan) countSpan.textContent = currentCount;
+                    showToast('❌ 操作失败：' + (result?.message || '未知错误'), 'error');
+                }
+            } catch (error) {
+                console.error('[点赞系统] ❌ 异常:', error);
+                showToast('❌ 操作失败，请重试', 'error');
+            } finally {
+                btn.dataset.loading = 'false';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+
+            console.log('[点赞系统] ===== 回复点赞结束 =====');
+        }
+
+        // ============================================================
+        //  点赞事件绑定 - 使用更可靠的方式
+        // ============================================================
+
+        function bindLikeEvents() {
+            console.log('[事件绑定] 绑定点赞事件...');
+
+            // 先移除旧监听
+            document.removeEventListener('click', handleLikeClick);
+            // 添加新监听
+            document.addEventListener('click', handleLikeClick);
+
+            console.log('[事件绑定] ✅ 点赞事件绑定完成');
+        }
+
+        function handleLikeClick(e) {
+            // 帖子点赞 - 使用 ID 选择
+            const postBtn = e.target.closest('#postLikeBtn');
+            if (postBtn) {
+                e.stopPropagation();
+                e.preventDefault();
+                console.log('[事件] 帖子点赞按钮被点击 (ID方式)');
+                togglePostLike();
+                return;
+            }
+
+            // 帖子点赞 - 备用方式（使用 class）
+            const postBtnByClass = e.target.closest('.post-like-area .like-btn');
+            if (postBtnByClass && postBtnByClass.id === 'postLikeBtn') {
+                // 已经通过 ID 捕获了，避免重复
+                return;
+            }
+
+            // 回复点赞
+            const replyBtn = e.target.closest('.reply-like-btn');
+            if (replyBtn) {
+                e.stopPropagation();
+                e.preventDefault();
+                const replyId = replyBtn.getAttribute('data-reply-id');
+                if (replyId) {
+                    console.log('[事件] 回复点赞按钮被点击, replyId:', replyId);
+                    toggleReplyLike(replyId);
+                } else {
+                    console.error('[事件] 回复按钮没有 data-reply-id');
+                }
+            }
+        }
+
+        // ============================================================
+        //  提交回复
+        // ============================================================
+
+        document.getElementById('replyForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const content = replyEditor ? replyEditor.value().trim() : document.getElementById('replyContent').value
+                .trim();
+            const anonymous = document.getElementById('replyAnonymous').checked;
+            const parentId = document.getElementById('parentReplyId').value || null;
+            const parentAuthor = document.getElementById('parentReplyAuthor').value || '';
+            const parentContent = document.getElementById('parentReplyContent').value || '';
+            let user = getCurrentUser();
+
+            if (!content) {
+                showToast(_('pleaseReply'), 'error');
+                return;
+            }
+
+            if (!user || !user.loggedIn) {
+                const result = await DB.anonymousLogin();
+                if (result.success) {
+                    user = result.user;
+                    renderUserNav();
+                    showToast('🔒 已自动创建匿名身份', 'success');
+                    document.getElementById('replyAnonymous').checked = true;
+                } else {
+                    showToast('❌ 创建匿名身份失败，请稍后重试', 'error');
+                    return;
+                }
+            }
+
+            const isAnonymous = user.anonymous || anonymous;
+            let authorName = user.username;
+
+            if (isAnonymous) {
+                if (user.anonymous) {
+                    authorName = user.username;
+                } else {
+                    authorName = generateAnonymousUsername();
+                }
+            }
+
+            let finalContent = content;
+            if (parentId && parentAuthor && parentContent) {
+                const quoteBlock = `> **${_('replyTo')} @${parentAuthor}：**\n> ${parentContent.replace(/\n/g, '\n> ')}\n\n`;
+                finalContent = quoteBlock + content;
+            }
+
+            const result = await DB.addReply(currentPostId, {
+                author: authorName,
+                anonymous: isAnonymous,
+                content: finalContent,
+                parentId: parentId
+            });
+
+            if (result && result.success) {
+                showToast(_('replyPublished'), 'success');
+                if (replyEditor) {
+                    replyEditor.value('');
+                } else {
+                    document.getElementById('replyContent').value = '';
+                }
+                document.getElementById('replyAnonymous').checked = false;
+                cancelReply();
+                await renderPostDetail();
+                window.scrollTo({ top: document.getElementById('replyList').offsetTop - 80, behavior: 'smooth' });
+            } else {
+                showToast('❌ ' + (result?.message || '回复失败'), 'error');
+            }
+        });
+
+        // 清空按钮
+        document.getElementById('clearBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            if (replyEditor) {
+                replyEditor.value('');
+            } else {
+                document.getElementById('replyContent').value = '';
+            }
+            cancelReply();
+            document.getElementById('replyAnonymous').checked = false;
+        });
+
+        function getUrlParam(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0') + ' ' +
+                String(date.getHours()).padStart(2, '0') + ':' +
+                String(date.getMinutes()).padStart(2, '0');
+        }
+
+        // ============================================================
+        //  初始化 - 使用 DOMContentLoaded + async/await
+        // ============================================================
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            console.log('🚀 post_detail.html DOMContentLoaded 开始...');
+
+            // 1. 检查 DB 是否加载
+            if (typeof DB === 'undefined') {
+                console.log('⏳ 等待 DB 加载...');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                if (typeof DB === 'undefined') {
+                    console.error('❌ DB 加载失败');
+                    showToast('数据加载失败，请刷新页面', 'error');
+                    return;
+                }
+            }
+
+            console.log('📁 DB 已加载, API_URL:', DB.API_URL || '未知');
+
+            // 2. 应用翻译
+            applyTranslation();
+
+            // 3. 初始化帖子数据（等待完成）
+            await initPostDetail();
+
+            // 4. 绑定点赞事件
+            bindLikeEvents();
+
+            // 5. 其他初始化
+            const user = getCurrentUser();
+            if (user && user.anonymous) {
+                document.getElementById('replyAnonymous').checked = true;
+            }
+
+            // 6. 语言菜单点击外部关闭
+            document.addEventListener('click', function (e) {
+                const menu = document.getElementById('langMenu');
+                const btn = e.target.closest('button');
+                if (btn && btn.id === 'langBtn') return;
+                if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+            });
+
+            console.log('✅ post_detail.html 加载完成');
+        });
+
+        // ============================================================
+        //  备用：如果 DOMContentLoaded 已经触发，手动初始化
+        // ============================================================
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            console.log('⏳ DOM 已就绪，手动触发初始化...');
+            setTimeout(async function () {
+                if (typeof DB === 'undefined') {
+                    console.log('⏳ 等待 DB 加载...');
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    if (typeof DB === 'undefined') {
+                        console.error('❌ DB 加载失败');
+                        return;
+                    }
+                }
+                applyTranslation();
+                await initPostDetail();
+                bindLikeEvents();
+                const user = getCurrentUser();
+                if (user && user.anonymous) {
+                    document.getElementById('replyAnonymous').checked = true;
+                }
+                console.log('✅ 备用初始化完成');
+            }, 100);
+        }
+    </script>
+</body>
+
+</html>

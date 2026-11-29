@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 关于</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        a {
+            color: #0000EE;
+        }
+        a:visited {
+            color: #551A8B;
+        }
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:active {
+            border-style: inset;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+        .toast.show {
+            display: block;
+        }
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .lang-btn:active {
+            border-style: inset;
+        }
+        .page-content {
+            padding: 10px 0;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        .page-content h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 8px;
+        }
+        .page-content h3 {
+            font-size: 17px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+        .page-content ul {
+            padding-left: 25px;
+        }
+        .page-content ul li {
+            margin: 4px 0;
+        }
+        .page-content .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .page-content .feature-item {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            background: #f9f9f9;
+            text-align: center;
+        }
+        .page-content .feature-item .icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .page-content .feature-item .name {
+            font-weight: bold;
+        }
+        .page-content .feature-item .desc {
+            font-size: 13px;
+            color: #666;
+        }
+        .page-content .highlight-box {
+            border: 1px solid #000;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            margin: 10px 0;
+        }
+        .page-content .highlight-box code {
+            background: #fff;
+            padding: 1px 6px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="aboutLabel">关于</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <b id="aboutBreadcrumb">关于</b>
+    </div>
+    <hr>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 页面内容 ===== -->
+    <div class="page-content">
+        <h2 id="aboutTitle">📖 关于 5vch</h2>
+        <p id="aboutIntro">5vch 是一个高度匿名的 BBS 风格论坛，专注于动画、游戏、迷因、失传媒体和虚构内容的讨论。</p>
+
+        <div class="highlight-box">
+            <strong id="sloganTitle">🎯 我们的理念</strong>
+            <p id="sloganText" style="margin:5px 0 0 0;">简单、匿名、自由。为网络不好以及厌倦了现代化视觉界面的用户设计的交流空间。</p>
+        </div>
+
+        <h3 id="featuresTitle">✨ 主要特点</h3>
+        <div class="feature-grid" id="featureGrid">
+            <div class="feature-item">
+                <span class="icon">🔒</span>
+                <div class="name" id="featureAnon">高度匿名</div>
+                <div class="desc" id="featureAnonDesc">可选择匿名发布，保护个人隐私</div>
+            </div>
+            <div class="feature-item">
+                <span class="icon">📦</span>
+                <div class="name" id="featureSimple">简洁界面</div>
+                <div class="desc" id="featureSimpleDesc">极简设计，低带宽友好，快速加载</div>
+            </div>
+            <div class="feature-item">
+                <span class="icon">🌐</span>
+                <div class="name" id="featureMulti">多语言支持</div>
+                <div class="desc" id="featureMultiDesc">支持中文和英文，更多语言即将到来</div>
+            </div>
+            <div class="feature-item">
+                <span class="icon">🔗</span>
+                <div class="name" id="featureMarkdown">Markdown 支持</div>
+                <div class="desc" id="featureMarkdownDesc">发帖和回复支持 Markdown 格式</div>
+            </div>
+            <div class="feature-item">
+                <span class="icon">💾</span>
+                <div class="name" id="featureLocal">本地数据存储</div>
+                <div class="desc" id="featureLocalDesc">数据保存在本地，无需注册即可浏览</div>
+            </div>
+            <div class="feature-item">
+                <span class="icon">🤖</span>
+                <div class="name" id="featureAI">AI 内容审核</div>
+                <div class="desc" id="featureAIDesc">自动审核内容，保障社区安全</div>
+            </div>
+        </div>
+
+        <h3 id="techTitle">🛠️ 技术栈</h3>
+        <ul id="techList">
+            <li><strong>前端：</strong> HTML5 + CSS3 + JavaScript（原生，无框架）</li>
+            <li><strong>后端：</strong> PHP + JSON 文件存储（或 Node.js）</li>
+            <li><strong>编辑器：</strong> SimpleMDE（Markdown 编辑器）</li>
+            <li><strong>安全：</strong> DOMPurify（XSS 过滤）</li>
+            <li><strong>数据存储：</strong> IndexedDB / localStorage / JSON 文件</li>
+        </ul>
+
+        <h3 id="communityTitle">👥 社区</h3>
+        <p id="communityText">5vch 是一个由用户驱动的社区。我们鼓励理性讨论、尊重他人、分享有趣的内容。</p>
+        <ul>
+            <li id="communityRule1">📌 禁止人身攻击和恶意引战</li>
+            <li id="communityRule2">📌 禁止发布违法和有害内容</li>
+            <li id="communityRule3">📌 尊重原创，转载注明来源</li>
+        </ul>
+
+        <h3 id="contactTitle">📧 联系我们</h3>
+        <p id="contactText">如有任何问题或建议，请通过以下方式联系我们：</p>
+        <ul>
+            <li>📧 <strong>Email：</strong> <span id="contactEmail">admin@5vch.com</span></li>
+            <li>🐦 <strong>Twitter：</strong> <span id="contactTwitter">@5vch</span></li>
+        </ul>
+
+        <div style="border:1px solid #ccc; padding:15px; background:#f9f9f9; margin:15px 0;">
+            <p style="margin:0; font-size:13px; color:#666;">
+                <span id="versionLabel">版本</span>：<strong id="versionNumber">1.0.0</strong>
+                &nbsp;|&nbsp;
+                <span id="licenseLabel">许可</span>：<strong id="licenseText">MIT</strong>
+                &nbsp;|&nbsp;
+                <span id="sinceLabel">始于</span>：<strong id="sinceText">2026</strong>
+            </p>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="about.html" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="rules.html" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="contact.html" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'aboutLabel': '关于',
+                'aboutBreadcrumb': '关于',
+                'home': '首页',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'aboutTitle': '📖 关于 5vch',
+                'aboutIntro': '5vch 是一个高度匿名的 BBS 风格论坛，专注于动画、游戏、迷因、失传媒体和虚构内容的讨论。',
+                'sloganTitle': '🎯 我们的理念',
+                'sloganText': '简单、匿名、自由。为网络不好以及厌倦了现代化视觉界面的用户设计的交流空间。',
+                'featuresTitle': '✨ 主要特点',
+                'featureAnon': '高度匿名',
+                'featureAnonDesc': '可选择匿名发布，保护个人隐私',
+                'featureSimple': '简洁界面',
+                'featureSimpleDesc': '极简设计，低带宽友好，快速加载',
+                'featureMulti': '多语言支持',
+                'featureMultiDesc': '支持中文和英文，更多语言即将到来',
+                'featureMarkdown': 'Markdown 支持',
+                'featureMarkdownDesc': '发帖和回复支持 Markdown 格式',
+                'featureLocal': '本地数据存储',
+                'featureLocalDesc': '数据保存在本地，无需注册即可浏览',
+                'featureAI': 'AI 内容审核',
+                'featureAIDesc': '自动审核内容，保障社区安全',
+                'techTitle': '🛠️ 技术栈',
+                'techList': [
+                    '<strong>前端：</strong> HTML5 + CSS3 + JavaScript（原生，无框架）',
+                    '<strong>后端：</strong> PHP + JSON 文件存储',
+                    '<strong>编辑器：</strong> SimpleMDE（Markdown 编辑器）',
+                    '<strong>安全：</strong> DOMPurify（XSS 过滤）',
+                    '<strong>数据存储：</strong> IndexedDB / localStorage / JSON 文件'
+                ],
+                'communityTitle': '👥 社区',
+                'communityText': '5vch 是一个由用户驱动的社区。我们鼓励理性讨论、尊重他人、分享有趣的内容。',
+                'communityRule1': '📌 禁止人身攻击和恶意引战',
+                'communityRule2': '📌 禁止发布违法和有害内容',
+                'communityRule3': '📌 尊重原创，转载注明来源',
+                'contactTitle': '📧 联系我们',
+                'contactText': '如有任何问题或建议，请通过以下方式联系我们：',
+                'contactEmail': 'admin@5vch.com',
+                'contactTwitter': '@5vch',
+                'versionLabel': '版本',
+                'versionNumber': '1.0.0',
+                'licenseLabel': '许可',
+                'licenseText': 'MIT',
+                'sinceLabel': '始于',
+                'sinceText': '2026',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全'
+            },
+            'en': {
+                'siteName': '5vch',
+                'aboutLabel': 'About',
+                'aboutBreadcrumb': 'About',
+                'home': 'Home',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'aboutTitle': '📖 About 5vch',
+                'aboutIntro': '5vch is a highly anonymous BBS-style forum focused on anime, games, memes, lost media, and fictional content.',
+                'sloganTitle': '🎯 Our Philosophy',
+                'sloganText': 'Simple, anonymous, and free. A space designed for users with poor internet connections or those tired of modern visual interfaces.',
+                'featuresTitle': '✨ Key Features',
+                'featureAnon': 'Highly Anonymous',
+                'featureAnonDesc': 'Optional anonymous posting to protect privacy',
+                'featureSimple': 'Simple Interface',
+                'featureSimpleDesc': 'Minimalist design, low-bandwidth friendly, fast loading',
+                'featureMulti': 'Multi-language Support',
+                'featureMultiDesc': 'Supports Chinese and English, more languages coming soon',
+                'featureMarkdown': 'Markdown Support',
+                'featureMarkdownDesc': 'Posts and replies support Markdown formatting',
+                'featureLocal': 'Local Data Storage',
+                'featureLocalDesc': 'Data stored locally, browse without registration',
+                'featureAI': 'AI Content Moderation',
+                'featureAIDesc': 'Automatic content moderation to keep the community safe',
+                'techTitle': '🛠️ Tech Stack',
+                'techList': [
+                    '<strong>Frontend:</strong> HTML5 + CSS3 + JavaScript (Vanilla)',
+                    '<strong>Backend:</strong> PHP + JSON File Storage',
+                    '<strong>Editor:</strong> SimpleMDE (Markdown Editor)',
+                    '<strong>Security:</strong> DOMPurify (XSS Filtering)',
+                    '<strong>Data Storage:</strong> IndexedDB / localStorage / JSON Files'
+                ],
+                'communityTitle': '👥 Community',
+                'communityText': '5vch is a user-driven community. We encourage rational discussion, respect for others, and sharing interesting content.',
+                'communityRule1': '📌 No personal attacks or malicious trolling',
+                'communityRule2': '📌 No illegal or harmful content',
+                'communityRule3': '📌 Respect originality, cite sources when reposting',
+                'contactTitle': '📧 Contact Us',
+                'contactText': 'For any questions or suggestions, please contact us:',
+                'contactEmail': 'admin@5vch.com',
+                'contactTwitter': '@5vch',
+                'versionLabel': 'Version',
+                'versionNumber': '1.0.0',
+                'licenseLabel': 'License',
+                'licenseText': 'MIT',
+                'sinceLabel': 'Since',
+                'sinceText': '2026',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) { langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal'; }
+            if (langEn) { langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal'; }
+
+            safeSetText('siteName', _('siteName'));
+            safeSetText('aboutLabel', _('aboutLabel'));
+            safeSetText('aboutBreadcrumb', _('aboutBreadcrumb'));
+            safeSetText('homeLink', _('home'));
+            safeSetText('langBtn', _('langBtn'));
+
+            safeSetText('aboutTitle', _('aboutTitle'));
+            safeSetText('aboutIntro', _('aboutIntro'));
+            safeSetText('sloganTitle', _('sloganTitle'));
+            safeSetText('sloganText', _('sloganText'));
+            safeSetText('featuresTitle', _('featuresTitle'));
+
+            safeSetText('featureAnon', _('featureAnon'));
+            safeSetText('featureAnonDesc', _('featureAnonDesc'));
+            safeSetText('featureSimple', _('featureSimple'));
+            safeSetText('featureSimpleDesc', _('featureSimpleDesc'));
+            safeSetText('featureMulti', _('featureMulti'));
+            safeSetText('featureMultiDesc', _('featureMultiDesc'));
+            safeSetText('featureMarkdown', _('featureMarkdown'));
+            safeSetText('featureMarkdownDesc', _('featureMarkdownDesc'));
+            safeSetText('featureLocal', _('featureLocal'));
+            safeSetText('featureLocalDesc', _('featureLocalDesc'));
+            safeSetText('featureAI', _('featureAI'));
+            safeSetText('featureAIDesc', _('featureAIDesc'));
+
+            safeSetText('techTitle', _('techTitle'));
+            // 技术列表用 innerHTML
+            const techList = document.getElementById('techList');
+            if (techList) {
+                const items = _('techList');
+                if (Array.isArray(items)) {
+                    techList.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+                }
+            }
+
+            safeSetText('communityTitle', _('communityTitle'));
+            safeSetText('communityText', _('communityText'));
+            safeSetText('communityRule1', _('communityRule1'));
+            safeSetText('communityRule2', _('communityRule2'));
+            safeSetText('communityRule3', _('communityRule3'));
+
+            safeSetText('contactTitle', _('contactTitle'));
+            safeSetText('contactText', _('contactText'));
+            safeSetText('contactEmail', _('contactEmail'));
+            safeSetText('contactTwitter', _('contactTwitter'));
+
+            safeSetText('versionLabel', _('versionLabel'));
+            safeSetText('versionNumber', _('versionNumber'));
+            safeSetText('licenseLabel', _('licenseLabel'));
+            safeSetText('licenseText', _('licenseText'));
+            safeSetText('sinceLabel', _('sinceLabel'));
+            safeSetText('sinceText', _('sinceText'));
+
+            safeSetText('aboutLink', _('about'));
+            safeSetText('rulesLink', _('rules'));
+            safeSetText('contactLink', _('contact'));
+            safeSetText('aiNotice', _('aiNotice'));
+
+            renderUserNav();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const data = localStorage.getItem('5vch_user');
+                return data ? JSON.parse(data) : null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            if (user && user.loggedIn) {
+                nav.innerHTML = `
+                    <span style="font-size:14px;">${_('welcome')}，<b>${user.username}</b></span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+
+        window.onload = function() {
+            applyTranslation();
+
+            document.addEventListener('click', function(e) {
+                const menu = document.getElementById('langMenu');
+                const btn = e.target.closest('button');
+                if (btn && btn.id === 'langBtn') return;
+                if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+            });
+
+            console.log('✅ about.html 加载完成');
+        };
+    </script>
+</body>
+
+</html>

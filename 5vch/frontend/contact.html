@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 联系我们</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        a {
+            color: #0000EE;
+        }
+        a:visited {
+            color: #551A8B;
+        }
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:active {
+            border-style: inset;
+        }
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            border: 1px solid #000;
+            background: #fff;
+            padding: 3px 5px;
+            font-size: 14px;
+        }
+        textarea {
+            font-family: sans-serif;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+        .toast.show {
+            display: block;
+        }
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .lang-btn:active {
+            border-style: inset;
+        }
+        .page-content {
+            padding: 10px 0;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        .page-content h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 8px;
+        }
+        .page-content h3 {
+            font-size: 17px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+        .page-content ul {
+            padding-left: 25px;
+        }
+        .page-content ul li {
+            margin: 4px 0;
+        }
+        .page-content .contact-box {
+            border: 1px solid #000;
+            padding: 15px 20px;
+            background: #f9f9f9;
+            margin: 10px 0;
+        }
+        .page-content .contact-box .field {
+            margin: 10px 0;
+        }
+        .page-content .contact-box .field label {
+            display: inline-block;
+            width: 80px;
+            font-weight: bold;
+        }
+        .page-content .contact-box .field input,
+        .page-content .contact-box .field textarea,
+        .page-content .contact-box .field select {
+            width: 100%;
+            max-width: 400px;
+        }
+        .page-content .contact-box .field textarea {
+            max-width: 500px;
+            height: 120px;
+        }
+        .page-content .contact-box .field .hint {
+            font-size: 12px;
+            color: #666;
+            margin-left: 80px;
+        }
+        .page-content .contact-box .actions {
+            margin-top: 15px;
+            margin-left: 80px;
+        }
+        .page-content .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .page-content .contact-info .item {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            background: #f9f9f9;
+            text-align: center;
+        }
+        .page-content .contact-info .item .icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .page-content .contact-info .item .label {
+            font-size: 12px;
+            color: #666;
+        }
+        .page-content .contact-info .item .value {
+            font-weight: bold;
+        }
+        .page-content .highlight-box {
+            border: 1px solid #ccc;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            margin: 10px 0;
+        }
+        .page-content .highlight-box code {
+            background: #fff;
+            padding: 1px 6px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="contactLabel">联系我们</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <b id="contactBreadcrumb">联系我们</b>
+    </div>
+    <hr>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 页面内容 ===== -->
+    <div class="page-content">
+        <h2 id="contactTitle">📧 联系我们</h2>
+        <p id="contactIntro">有任何问题、建议或反馈？欢迎通过以下方式联系我们。我们会尽快回复！</p>
+
+        <!-- ===== 联系方式 ===== -->
+        <h3 id="contactMethodsTitle">📌 联系方式</h3>
+        <div class="contact-info">
+            <div class="item">
+                <span class="icon">✉️</span>
+                <div class="label" id="emailLabel">邮箱</div>
+                <div class="value" id="contactEmail">admin@5vch.com</div>
+            </div>
+            <div class="item">
+                <span class="icon">🐦</span>
+                <div class="label" id="twitterLabel">Twitter</div>
+                <div class="value" id="contactTwitter">@5vch</div>
+            </div>
+            <div class="item">
+                <span class="icon">💬</span>
+                <div class="label" id="discordLabel">Discord</div>
+                <div class="value" id="contactDiscord">5vch#1234</div>
+            </div>
+            <div class="item">
+                <span class="icon">🐙</span>
+                <div class="label" id="githubLabel">GitHub</div>
+                <div class="value" id="contactGithub">github.com/5vch</div>
+            </div>
+        </div>
+
+        <!-- ===== 联系表单 ===== -->
+        <h3 id="formTitle">✉️ 发送消息</h3>
+        <div class="contact-box">
+            <form id="contactForm">
+                <div class="field">
+                    <label id="formNameLabel">姓名</label>
+                    <input type="text" id="formName" placeholder="请输入您的姓名">
+                </div>
+                <div class="field">
+                    <label id="formEmailLabel">邮箱</label>
+                    <input type="email" id="formEmail" placeholder="请输入您的邮箱地址">
+                </div>
+                <div class="field">
+                    <label id="formSubjectLabel">主题</label>
+                    <select id="formSubject">
+                        <option value="general" id="subjectGeneral">一般咨询</option>
+                        <option value="bug" id="subjectBug">报告问题/Bug</option>
+                        <option value="suggestion" id="subjectSuggestion">功能建议</option>
+                        <option value="report" id="subjectReport">举报内容</option>
+                        <option value="appeal" id="subjectAppeal">申诉</option>
+                        <option value="other" id="subjectOther">其他</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label id="formMessageLabel">消息</label>
+                    <textarea id="formMessage" placeholder="请详细描述您的问题或建议..."></textarea>
+                    <div class="hint" id="formMessageHint">请尽量详细描述，以便我们更好地帮助您。</div>
+                </div>
+                <div class="actions">
+                    <button type="submit" id="formSubmitBtn">发送消息</button>
+                    <button type="reset" id="formResetBtn">清空内容</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===== 响应时间 ===== -->
+        <div class="highlight-box">
+            <strong id="responseTitle">⏱️ 响应时间</strong>
+            <p id="responseText" style="margin:5px 0 0 0;">我们通常会在 <strong>24-48 小时</strong> 内回复您的消息。紧急问题请通过邮箱直接联系我们。</p>
+        </div>
+
+        <!-- ===== 常见问题 ===== -->
+        <h3 id="faqTitle">❓ 常见问题</h3>
+        <ul id="faqList">
+            <li><strong id="faq1Q">如何注册账号？</strong> <span id="faq1A">点击右上角的"注册"按钮，填写用户名、邮箱和密码即可。</span></li>
+            <li><strong id="faq2Q">如何发帖？</strong> <span id="faq2A">进入对应版块，点击"发布新主题"按钮，填写标题和内容即可。</span></li>
+            <li><strong id="faq3Q">如何回复帖子？</strong> <span id="faq3A">进入帖子详情页，在底部回复框中输入内容，点击"发表回复"。</span></li>
+            <li><strong id="faq4Q">如何匿名发布？</strong> <span id="faq4A">发帖或回复时勾选"匿名发布"选项即可。</span></li>
+            <li><strong id="faq5Q">我的数据安全吗？</strong> <span id="faq5A">5vch 使用本地存储，数据保存在您的浏览器中。我们不会收集您的个人信息。</span></li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="about.html" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="rules.html" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="contact.html" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'contactLabel': '联系我们',
+                'contactBreadcrumb': '联系我们',
+                'home': '首页',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'contactTitle': '📧 联系我们',
+                'contactIntro': '有任何问题、建议或反馈？欢迎通过以下方式联系我们。我们会尽快回复！',
+                'contactMethodsTitle': '📌 联系方式',
+                'emailLabel': '邮箱',
+                'contactEmail': 'admin@5vch.com',
+                'twitterLabel': 'Twitter',
+                'contactTwitter': '@5vch',
+                'discordLabel': 'Discord',
+                'contactDiscord': '5vch#1234',
+                'githubLabel': 'GitHub',
+                'contactGithub': 'github.com/5vch',
+                'formTitle': '✉️ 发送消息',
+                'formNameLabel': '姓名',
+                'formEmailLabel': '邮箱',
+                'formSubjectLabel': '主题',
+                'subjectGeneral': '一般咨询',
+                'subjectBug': '报告问题/Bug',
+                'subjectSuggestion': '功能建议',
+                'subjectReport': '举报内容',
+                'subjectAppeal': '申诉',
+                'subjectOther': '其他',
+                'formMessageLabel': '消息',
+                'formMessageHint': '请尽量详细描述，以便我们更好地帮助您。',
+                'formSubmitBtn': '发送消息',
+                'formResetBtn': '清空内容',
+                'responseTitle': '⏱️ 响应时间',
+                'responseText': '我们通常会在 24-48 小时内回复您的消息。紧急问题请通过邮箱直接联系我们。',
+                'faqTitle': '❓ 常见问题',
+                'faq1Q': '如何注册账号？',
+                'faq1A': '点击右上角的"注册"按钮，填写用户名、邮箱和密码即可。',
+                'faq2Q': '如何发帖？',
+                'faq2A': '进入对应版块，点击"发布新主题"按钮，填写标题和内容即可。',
+                'faq3Q': '如何回复帖子？',
+                'faq3A': '进入帖子详情页，在底部回复框中输入内容，点击"发表回复"。',
+                'faq4Q': '如何匿名发布？',
+                'faq4A': '发帖或回复时勾选"匿名发布"选项即可。',
+                'faq5Q': '我的数据安全吗？',
+                'faq5A': '5vch 使用本地存储，数据保存在您的浏览器中。我们不会收集您的个人信息。',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全',
+                'formSuccess': '✅ 消息已发送！我们将尽快回复您。',
+                'formError': '❌ 发送失败，请稍后重试。',
+                'formEmpty': '❌ 请填写完整信息。'
+            },
+            'en': {
+                'siteName': '5vch',
+                'contactLabel': 'Contact',
+                'contactBreadcrumb': 'Contact',
+                'home': 'Home',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'contactTitle': '📧 Contact Us',
+                'contactIntro': 'Have any questions, suggestions, or feedback? Feel free to reach out to us through the following channels. We\'ll respond as soon as possible!',
+                'contactMethodsTitle': '📌 Contact Methods',
+                'emailLabel': 'Email',
+                'contactEmail': 'admin@5vch.com',
+                'twitterLabel': 'Twitter',
+                'contactTwitter': '@5vch',
+                'discordLabel': 'Discord',
+                'contactDiscord': '5vch#1234',
+                'githubLabel': 'GitHub',
+                'contactGithub': 'github.com/5vch',
+                'formTitle': '✉️ Send a Message',
+                'formNameLabel': 'Name',
+                'formEmailLabel': 'Email',
+                'formSubjectLabel': 'Subject',
+                'subjectGeneral': 'General Inquiry',
+                'subjectBug': 'Report Bug',
+                'subjectSuggestion': 'Feature Suggestion',
+                'subjectReport': 'Report Content',
+                'subjectAppeal': 'Appeal',
+                'subjectOther': 'Other',
+                'formMessageLabel': 'Message',
+                'formMessageHint': 'Please provide as much detail as possible so we can better assist you.',
+                'formSubmitBtn': 'Send Message',
+                'formResetBtn': 'Clear',
+                'responseTitle': '⏱️ Response Time',
+                'responseText': 'We typically respond within 24-48 hours. For urgent issues, please contact us directly via email.',
+                'faqTitle': '❓ FAQ',
+                'faq1Q': 'How do I register an account?',
+                'faq1A': 'Click the "Register" button in the top-right corner, fill in your username, email, and password.',
+                'faq2Q': 'How do I create a post?',
+                'faq2A': 'Go to the corresponding board, click the "New Topic" button, fill in the title and content.',
+                'faq3Q': 'How do I reply to a post?',
+                'faq3A': 'Go to the post detail page, enter your content in the reply box, and click "Reply".',
+                'faq4Q': 'How do I post anonymously?',
+                'faq4A': 'Check the "Post anonymously" option when creating a post or reply.',
+                'faq5Q': 'Is my data safe?',
+                'faq5A': '5vch uses local storage, keeping data in your browser. We do not collect your personal information.',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety',
+                'formSuccess': '✅ Message sent! We\'ll get back to you soon.',
+                'formError': '❌ Failed to send. Please try again later.',
+                'formEmpty': '❌ Please fill in all required fields.'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) { langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal'; }
+            if (langEn) { langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal'; }
+
+            safeSetText('siteName', _('siteName'));
+            safeSetText('contactLabel', _('contactLabel'));
+            safeSetText('contactBreadcrumb', _('contactBreadcrumb'));
+            safeSetText('homeLink', _('home'));
+            safeSetText('langBtn', _('langBtn'));
+
+            safeSetText('contactTitle', _('contactTitle'));
+            safeSetText('contactIntro', _('contactIntro'));
+            safeSetText('contactMethodsTitle', _('contactMethodsTitle'));
+
+            safeSetText('emailLabel', _('emailLabel'));
+            safeSetText('contactEmail', _('contactEmail'));
+            safeSetText('twitterLabel', _('twitterLabel'));
+            safeSetText('contactTwitter', _('contactTwitter'));
+            safeSetText('discordLabel', _('discordLabel'));
+            safeSetText('contactDiscord', _('contactDiscord'));
+            safeSetText('githubLabel', _('githubLabel'));
+            safeSetText('contactGithub', _('contactGithub'));
+
+            safeSetText('formTitle', _('formTitle'));
+            safeSetText('formNameLabel', _('formNameLabel'));
+            safeSetText('formEmailLabel', _('formEmailLabel'));
+            safeSetText('formSubjectLabel', _('formSubjectLabel'));
+
+            // 更新 select 选项
+            const subjectSelect = document.getElementById('formSubject');
+            if (subjectSelect) {
+                const options = subjectSelect.options;
+                const optionMap = ['general', 'bug', 'suggestion', 'report', 'appeal', 'other'];
+                const labelMap = [
+                    _('subjectGeneral'),
+                    _('subjectBug'),
+                    _('subjectSuggestion'),
+                    _('subjectReport'),
+                    _('subjectAppeal'),
+                    _('subjectOther')
+                ];
+                for (let i = 0; i < options.length && i < optionMap.length; i++) {
+                    // 保持 value 不变，只改显示文字
+                    options[i].textContent = labelMap[i] || options[i].textContent;
+                }
+            }
+
+            safeSetText('formMessageLabel', _('formMessageLabel'));
+            safeSetText('formMessageHint', _('formMessageHint'));
+            safeSetText('formSubmitBtn', _('formSubmitBtn'));
+            safeSetText('formResetBtn', _('formResetBtn'));
+
+            safeSetText('responseTitle', _('responseTitle'));
+            safeSetText('responseText', _('responseText'));
+
+            safeSetText('faqTitle', _('faqTitle'));
+            safeSetText('faq1Q', _('faq1Q'));
+            safeSetText('faq1A', _('faq1A'));
+            safeSetText('faq2Q', _('faq2Q'));
+            safeSetText('faq2A', _('faq2A'));
+            safeSetText('faq3Q', _('faq3Q'));
+            safeSetText('faq3A', _('faq3A'));
+            safeSetText('faq4Q', _('faq4Q'));
+            safeSetText('faq4A', _('faq4A'));
+            safeSetText('faq5Q', _('faq5Q'));
+            safeSetText('faq5A', _('faq5A'));
+
+            safeSetText('aboutLink', _('about'));
+            safeSetText('rulesLink', _('rules'));
+            safeSetText('contactLink', _('contact'));
+            safeSetText('aiNotice', _('aiNotice'));
+
+            renderUserNav();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const data = localStorage.getItem('5vch_user');
+                return data ? JSON.parse(data) : null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            if (user && user.loggedIn) {
+                nav.innerHTML = `
+                    <span style="font-size:14px;">${_('welcome')}，<b>${user.username}</b></span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  联系表单
+        // ============================================================
+
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('formName').value.trim();
+            const email = document.getElementById('formEmail').value.trim();
+            const subject = document.getElementById('formSubject').value;
+            const message = document.getElementById('formMessage').value.trim();
+
+            if (!name || !email || !message) {
+                showToast(_('formEmpty'), 'error');
+                return;
+            }
+
+            if (!email.includes('@')) {
+                showToast('❌ 请输入有效的邮箱地址', 'error');
+                return;
+            }
+
+            // 构建消息内容（实际应用中应发送到后端）
+            const formData = {
+                name: name,
+                email: email,
+                subject: subject,
+                message: message,
+                timestamp: new Date().toISOString()
+            };
+
+            // 这里可以发送到后端 API
+            console.log('📧 联系表单提交:', formData);
+
+            // 显示成功消息
+            showToast(_('formSuccess'), 'success');
+
+            // 清空表单
+            document.getElementById('formName').value = '';
+            document.getElementById('formEmail').value = '';
+            document.getElementById('formMessage').value = '';
+        });
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+
+        window.onload = function() {
+            applyTranslation();
+
+            document.addEventListener('click', function(e) {
+                const menu = document.getElementById('langMenu');
+                const btn = e.target.closest('button');
+                if (btn && btn.id === 'langBtn') return;
+                if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+            });
+
+            console.log('✅ contact.html 加载完成');
+        };
+    </script>
+</body>
+
+</html>

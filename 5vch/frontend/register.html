@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 注册</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        a {
+            color: #0000EE;
+        }
+        a:visited {
+            color: #551A8B;
+        }
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:active {
+            border-style: inset;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            border: 1px solid #000;
+            background: #fff;
+            padding: 3px 5px;
+            font-size: 14px;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+        .register-box {
+            border: 1px solid #000;
+            padding: 20px;
+            width: 400px;
+        }
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+        .toast.show {
+            display: block;
+        }
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .lang-btn:active {
+            border-style: inset;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="registerLabel">注册新账号</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <b id="registerBreadcrumb">注册新账号</b>
+    </div>
+    <hr>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 注册表单 ===== -->
+    <h2 id="registerTitle">注册新账号</h2>
+    <form id="registerForm" class="register-box">
+        <table>
+            <tr>
+                <td align="right"><b id="usernameLabel">用户名：</b></td>
+                <td><input type="text" id="regUsername" name="username" size="20" required minlength="2" maxlength="20"></td>
+            </tr>
+            <tr>
+                <td align="right"><b id="emailLabel">邮箱：</b></td>
+                <td><input type="email" id="regEmail" name="email" size="20" required></td>
+            </tr>
+            <tr>
+                <td align="right"><b id="passwordLabel">密码：</b></td>
+                <td><input type="password" id="regPassword" name="password" size="20" required minlength="6"></td>
+            </tr>
+            <tr>
+                <td align="right"><b id="confirmLabel">确认密码：</b></td>
+                <td><input type="password" id="regPasswordConfirm" name="password_confirm" size="20" required></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>
+                    <br>
+                    <input type="checkbox" id="regAgree" name="agree" value="1" required> 
+                    <span id="agreeLabel">我已阅读并同意</span> <a href="/rules" id="rulesLink">版规</a>
+                    <br><br>
+                    <button type="submit" id="registerBtn">注册</button>
+                    &nbsp;&nbsp;
+                    <a href="login.html" id="hasAccountLink">已有账号？登录</a>
+                </td>
+            </tr>
+        </table>
+    </form>
+    <br>
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'registerLabel': '注册新账号',
+                'registerBreadcrumb': '注册新账号',
+                'registerTitle': '注册新账号',
+                'home': '首页',
+                'username': '用户名：',
+                'email': '邮箱：',
+                'password': '密码：',
+                'confirm': '确认密码：',
+                'agree': '我已阅读并同意',
+                'rules': '版规',
+                'registerBtn': '注册',
+                'hasAccount': '已有账号？登录',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'usernameShort': '❌ 用户名至少2个字符',
+                'emailInvalid': '❌ 请输入有效的邮箱地址',
+                'passwordShort': '❌ 密码至少6个字符',
+                'passwordMismatch': '❌ 两次输入的密码不一致',
+                'agreeRequired': '❌ 请先阅读并同意版规',
+                'registerSuccess': '✅ 注册成功，即将跳转到登录页',
+                'registerFailed': '❌ 注册失败',
+                'usernameExists': '用户名已存在',
+                'emailExists': '邮箱已被注册'
+            },
+            'en': {
+                'siteName': '5vch',
+                'registerLabel': 'Register New Account',
+                'registerBreadcrumb': 'Register New Account',
+                'registerTitle': 'Register New Account',
+                'home': 'Home',
+                'username': 'Username:',
+                'email': 'Email:',
+                'password': 'Password:',
+                'confirm': 'Confirm Password:',
+                'agree': 'I have read and agree to the',
+                'rules': 'Rules',
+                'registerBtn': 'Register',
+                'hasAccount': 'Already have an account? Login',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'usernameShort': '❌ Username must be at least 2 characters',
+                'emailInvalid': '❌ Please enter a valid email',
+                'passwordShort': '❌ Password must be at least 6 characters',
+                'passwordMismatch': '❌ Passwords do not match',
+                'agreeRequired': '❌ Please read and agree to the rules',
+                'registerSuccess': '✅ Registration successful, redirecting to login...',
+                'registerFailed': '❌ Registration failed',
+                'usernameExists': 'Username already exists',
+                'emailExists': 'Email already registered'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+            document.getElementById('langZh').textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+            document.getElementById('langEn').textContent = currentLang === 'en' ? 'English ✓' : 'English';
+            document.getElementById('langZh').style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal';
+            document.getElementById('langEn').style.fontWeight = currentLang === 'en' ? 'bold' : 'normal';
+
+            document.getElementById('siteName').textContent = _('siteName');
+            document.getElementById('registerLabel').textContent = _('registerLabel');
+            document.getElementById('registerBreadcrumb').textContent = _('registerBreadcrumb');
+            document.getElementById('registerTitle').textContent = _('registerTitle');
+            document.getElementById('homeLink').textContent = _('home');
+            document.getElementById('usernameLabel').textContent = _('username');
+            document.getElementById('emailLabel').textContent = _('email');
+            document.getElementById('passwordLabel').textContent = _('password');
+            document.getElementById('confirmLabel').textContent = _('confirm');
+            document.getElementById('agreeLabel').textContent = _('agree');
+            document.getElementById('rulesLink').textContent = _('rules');
+            document.getElementById('registerBtn').textContent = _('registerBtn');
+            document.getElementById('hasAccountLink').textContent = _('hasAccount');
+            document.getElementById('langBtn').textContent = _('langBtn');
+
+            renderUserNav();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const data = localStorage.getItem('5vch_user');
+                return data ? JSON.parse(data) : null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            if (user && user.loggedIn) {
+                nav.innerHTML = `
+                    <span style="font-size:14px;">${_('welcome')}，<b>${user.username}</b></span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  注册逻辑
+        // ============================================================
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            const agree = document.getElementById('regAgree').checked;
+
+            if (!username || username.length < 2) { showToast(_('usernameShort'), 'error'); return; }
+            if (!email || !email.includes('@')) { showToast(_('emailInvalid'), 'error'); return; }
+            if (password.length < 6) { showToast(_('passwordShort'), 'error'); return; }
+            if (password !== passwordConfirm) { showToast(_('passwordMismatch'), 'error'); return; }
+            if (!agree) { showToast(_('agreeRequired'), 'error'); return; }
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '注册中...';
+            submitBtn.disabled = true;
+
+            try {
+                const result = await DB.register(username, password, email);
+                if (result.success) {
+                    showToast('✅ ' + result.message + '，即将跳转到登录页', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1500);
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                showToast('❌ ' + _('registerFailed') + ': ' + error.message, 'error');
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+
+        window.onload = async function() {
+
+            // const user = await DB.getCurrentUser();
+            // if (user) {
+            //     window.location.href = 'user.html';
+            //     return;
+            // }
+
+            applyTranslation();
+
+            document.addEventListener('click', function(e) {
+                const menu = document.getElementById('langMenu');
+                const btn = e.target.closest('button');
+                if (btn && btn.id === 'langBtn') return;
+                if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+            });
+        };
+    </script>
+</body>
+
+</html>

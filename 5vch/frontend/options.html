@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 设置</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        a {
+            color: #0000EE;
+        }
+        a:visited {
+            color: #551A8B;
+        }
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:active {
+            border-style: inset;
+        }
+        button.success {
+            border-color: #006600;
+            color: #006600;
+        }
+        button.success:hover {
+            background: #f0fff0;
+        }
+        button.danger {
+            border-color: #990000;
+            color: #990000;
+        }
+        button.danger:hover {
+            background: #fff0f0;
+        }
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #000;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+        .toast.show {
+            display: block;
+        }
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .lang-btn:active {
+            border-style: inset;
+        }
+        .page-content {
+            padding: 10px 0;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        .page-content h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 8px;
+        }
+        .page-content h3 {
+            font-size: 17px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+        .page-content .setting-group {
+            border: 1px solid #ccc;
+            padding: 15px 20px;
+            margin: 10px 0;
+            background: #f9f9f9;
+        }
+        .page-content .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .page-content .setting-item:last-child {
+            border-bottom: none;
+        }
+        .page-content .setting-item .info {
+            flex: 1;
+        }
+        .page-content .setting-item .info .name {
+            font-weight: bold;
+        }
+        .page-content .setting-item .info .desc {
+            font-size: 13px;
+            color: #666;
+        }
+        .page-content .setting-item .control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-content .setting-item .control .status {
+            font-size: 13px;
+            color: #666;
+            min-width: 40px;
+        }
+        .page-content .setting-item .control .status.on {
+            color: #006600;
+        }
+        .page-content .setting-item .control .status.off {
+            color: #990000;
+        }
+        .page-content .highlight-box {
+            border: 1px solid #000;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            margin: 10px 0;
+        }
+        .page-content .highlight-box code {
+            background: #fff;
+            padding: 1px 6px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+        .page-content .action-row {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+            cursor: pointer;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ccc;
+            border: 1px solid #999;
+            transition: 0.3s;
+        }
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: #fff;
+            transition: 0.3s;
+            border: 1px solid #999;
+        }
+        .toggle-switch input:checked+.toggle-slider {
+            background: #006600;
+            border-color: #006600;
+        }
+        .toggle-switch input:checked+.toggle-slider:before {
+            transform: translateX(20px);
+        }
+        .setting-saved {
+            font-size: 13px;
+            color: #006600;
+            margin-left: 10px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .setting-saved.show {
+            opacity: 1;
+        }
+        .login-required-msg {
+            padding: 30px;
+            text-align: center;
+            border: 2px dashed #ccc;
+            background: #fafafa;
+            font-size: 16px;
+        }
+        .login-required-msg a {
+            font-weight: bold;
+        }
+        .setting-sync-status {
+            font-size: 13px;
+            color: #666;
+            margin-left: 10px;
+        }
+        .setting-sync-status.cloud {
+            color: #006600;
+        }
+        .setting-sync-status.local {
+            color: #cc8800;
+        }
+        @media (max-width: 700px) {
+            .page-content .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .page-content .setting-item .control {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="optionsLabel">设置</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <b id="optionsBreadcrumb">设置</b>
+    </div>
+    <hr>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 页面内容 ===== -->
+    <div class="page-content" id="settingsContent">
+        <h2 id="optionsTitle">⚙️ 用户设置</h2>
+        <p id="optionsIntro">自定义你的 5vch 体验。所有设置自动保存到云端，跨设备同步。</p>
+
+        <!-- ===== 登录提示 ===== -->
+        <div id="loginRequiredMsg" class="login-required-msg" style="display:none;">
+            🔒 请先 <a href="login.html">登录</a> 以保存和同步你的设置
+        </div>
+
+        <!-- ===== 显示设置 ===== -->
+        <h3 id="displayTitle">🖥️ 显示设置</h3>
+        <div class="setting-group">
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowSlogan">显示 "What is 5vch?"</div>
+                    <div class="desc" id="settingShowSloganDesc">在首页显示品牌声明区域</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="sloganStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showSlogan" onchange="toggleSetting('showSlogan')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="sloganSaved">✅ 已保存</span>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowHotPosts">显示热门帖子</div>
+                    <div class="desc" id="settingShowHotPostsDesc">在首页显示热门帖子列表</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="hotPostsStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showHotPosts" onchange="toggleSetting('showHotPosts')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="hotPostsSaved">✅ 已保存</span>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowBoards">显示版块列表</div>
+                    <div class="desc" id="settingShowBoardsDesc">在首页显示所有版块分类</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="boardsStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showBoards" onchange="toggleSetting('showBoards')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="boardsSaved">✅ 已保存</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 个人主页设置 ===== -->
+        <h3 id="profileTitle">👤 个人主页设置</h3>
+        <div class="setting-group">
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowTopics">显示发布的主题</div>
+                    <div class="desc" id="settingShowTopicsDesc">在个人主页显示用户发布的主题列表</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="topicsStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showTopics" onchange="toggleSetting('showTopics')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="topicsSaved">✅ 已保存</span>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowReplies">显示最近的回复</div>
+                    <div class="desc" id="settingShowRepliesDesc">在个人主页显示用户最近的回复列表</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="repliesStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showReplies" onchange="toggleSetting('showReplies')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="repliesSaved">✅ 已保存</span>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowLikes">显示点赞的帖子</div>
+                    <div class="desc" id="settingShowLikesDesc">在个人主页显示用户点赞过的帖子列表</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="likesStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showLikes" onchange="toggleSetting('showLikes')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="likesSaved">✅ 已保存</span>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="info">
+                    <div class="name" id="settingShowFollowStats">显示关注/粉丝统计</div>
+                    <div class="desc" id="settingShowFollowStatsDesc">在个人主页显示关注数和粉丝数</div>
+                </div>
+                <div class="control">
+                    <span class="status" id="followStatsStatus">开</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showFollowStats" onchange="toggleSetting('showFollowStats')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-saved" id="followStatsSaved">✅ 已保存</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 同步状态 ===== -->
+        <div style="font-size:13px; color:#666; margin:10px 0; text-align:right;">
+            <span id="syncStatusLabel">📡 同步状态</span>：
+            <span id="syncStatusText" style="font-weight:bold;">--</span>
+        </div>
+
+        <!-- ===== 操作 ===== -->
+        <div class="highlight-box">
+            <strong id="actionsTitle">🔄 操作</strong>
+            <div class="action-row">
+                <button class="success" onclick="resetToDefaults()" id="resetDefaultsBtn">恢复默认设置</button>
+                <button onclick="syncFromCloud()" id="syncFromCloudBtn">☁️ 从云端同步</button>
+                <button onclick="exportSettings()" id="exportSettingsBtn">📤 导出设置</button>
+                <button onclick="document.getElementById('importSettingsInput').click()" id="importSettingsBtn">📥 导入设置</button>
+                <input type="file" id="importSettingsInput" accept=".json" style="display:none" onchange="importSettings(event)">
+                <button class="danger" onclick="clearAllSettings()" id="clearSettingsBtn">🗑️ 清除所有设置</button>
+            </div>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="about.html" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="rules.html" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="contact.html" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'optionsLabel': '设置',
+                'optionsBreadcrumb': '设置',
+                'home': '首页',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'optionsTitle': '⚙️ 用户设置',
+                'optionsIntro': '自定义你的 5vch 体验。所有设置自动保存到云端，跨设备同步。',
+                'displayTitle': '🖥️ 显示设置',
+                'settingShowSlogan': '显示 "What is 5vch?"',
+                'settingShowSloganDesc': '在首页显示品牌声明区域',
+                'settingShowHotPosts': '显示热门帖子',
+                'settingShowHotPostsDesc': '在首页显示热门帖子列表',
+                'settingShowBoards': '显示版块列表',
+                'settingShowBoardsDesc': '在首页显示所有版块分类',
+                'profileTitle': '👤 个人主页设置',
+                'settingShowTopics': '显示发布的主题',
+                'settingShowTopicsDesc': '在个人主页显示用户发布的主题列表',
+                'settingShowReplies': '显示最近的回复',
+                'settingShowRepliesDesc': '在个人主页显示用户最近的回复列表',
+                'settingShowLikes': '显示点赞的帖子',
+                'settingShowLikesDesc': '在个人主页显示用户点赞过的帖子列表',
+                'settingShowFollowStats': '显示关注/粉丝统计',
+                'settingShowFollowStatsDesc': '在个人主页显示关注数和粉丝数',
+                'actionsTitle': '🔄 操作',
+                'resetDefaultsBtn': '恢复默认设置',
+                'syncFromCloudBtn': '☁️ 从云端同步',
+                'exportSettingsBtn': '📤 导出设置',
+                'importSettingsBtn': '📥 导入设置',
+                'clearSettingsBtn': '🗑️ 清除所有设置',
+                'settingsLocationLabel': '📁 设置存储位置',
+                'settingsLocation': '浏览器本地 (localStorage)',
+                'settingsVersionLabel': '版本',
+                'settingsVersion': '1.0.0',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全',
+                'settingSaved': '✅ 已保存到云端',
+                'resetConfirm': '确定要恢复所有设置为默认值吗？',
+                'resetDone': '✅ 已恢复默认设置并同步到云端',
+                'exportDone': '✅ 设置已导出',
+                'importDone': '✅ 设置已导入并同步到云端',
+                'importFailed': '❌ 导入失败：无效的设置文件',
+                'clearConfirm': '确定要清除所有设置吗？这将恢复到默认值。',
+                'clearDone': '✅ 已清除所有设置',
+                'on': '开',
+                'off': '关',
+                'loginRequired': '请先登录以保存设置',
+                'syncSuccess': '✅ 设置已同步到云端',
+                'syncFail': '❌ 同步失败，请稍后重试',
+                'syncFromCloudSuccess': '✅ 已从云端同步设置',
+                'syncFromCloudFail': '❌ 从云端同步失败',
+                'syncStatusCloud': '☁️ 已同步到云端',
+                'syncStatusLocal': '📁 仅本地存储（未登录）',
+                'syncStatusLoading': '⏳ 加载中...',
+                'notLoggedIn': '未登录',
+                'loginRequiredMsg': '🔒 请先 <a href="login.html">登录</a> 以保存和同步你的设置'
+            },
+            'en': {
+                'siteName': '5vch',
+                'optionsLabel': 'Settings',
+                'optionsBreadcrumb': 'Settings',
+                'home': 'Home',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'optionsTitle': '⚙️ User Settings',
+                'optionsIntro': 'Customize your 5vch experience. All settings are automatically saved to the cloud and synced across devices.',
+                'displayTitle': '🖥️ Display Settings',
+                'settingShowSlogan': 'Show "What is 5vch?"',
+                'settingShowSloganDesc': 'Show the brand statement section on the homepage',
+                'settingShowHotPosts': 'Show Hot Posts',
+                'settingShowHotPostsDesc': 'Show the hot posts list on the homepage',
+                'settingShowBoards': 'Show Boards List',
+                'settingShowBoardsDesc': 'Show all board categories on the homepage',
+                'profileTitle': '👤 Profile Settings',
+                'settingShowTopics': 'Show Published Topics',
+                'settingShowTopicsDesc': 'Show the user\'s published topics on the profile page',
+                'settingShowReplies': 'Show Recent Replies',
+                'settingShowRepliesDesc': 'Show the user\'s recent replies on the profile page',
+                'settingShowLikes': 'Show Liked Posts',
+                'settingShowLikesDesc': 'Show the user\'s liked posts on the profile page',
+                'settingShowFollowStats': 'Show Follow/Follow Stats',
+                'settingShowFollowStatsDesc': 'Show follow and follower counts on the profile page',
+                'actionsTitle': '🔄 Actions',
+                'resetDefaultsBtn': 'Reset to Defaults',
+                'syncFromCloudBtn': '☁️ Sync from Cloud',
+                'exportSettingsBtn': '📤 Export Settings',
+                'importSettingsBtn': '📥 Import Settings',
+                'clearSettingsBtn': '🗑️ Clear All Settings',
+                'settingsLocationLabel': '📁 Settings Location',
+                'settingsLocation': 'Browser Local (localStorage)',
+                'settingsVersionLabel': 'Version',
+                'settingsVersion': '1.0.0',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety',
+                'settingSaved': '✅ Saved to Cloud',
+                'resetConfirm': 'Are you sure you want to reset all settings to default?',
+                'resetDone': '✅ Reset to defaults and synced to cloud',
+                'exportDone': '✅ Settings exported',
+                'importDone': '✅ Settings imported and synced to cloud',
+                'importFailed': '❌ Import failed: invalid settings file',
+                'clearConfirm': 'Are you sure you want to clear all settings? This will restore defaults.',
+                'clearDone': '✅ All settings cleared',
+                'on': 'On',
+                'off': 'Off',
+                'loginRequired': 'Please login to save settings',
+                'syncSuccess': '✅ Settings synced to cloud',
+                'syncFail': '❌ Sync failed, please try again',
+                'syncFromCloudSuccess': '✅ Settings synced from cloud',
+                'syncFromCloudFail': '❌ Failed to sync from cloud',
+                'syncStatusCloud': '☁️ Synced to cloud',
+                'syncStatusLocal': '📁 Local only (not logged in)',
+                'syncStatusLoading': '⏳ Loading...',
+                'notLoggedIn': 'Not logged in',
+                'loginRequiredMsg': '🔒 Please <a href="login.html">login</a> to save and sync your settings'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function safeSetHtml(id, html) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) { langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal'; }
+            if (langEn) { langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal'; }
+
+            safeSetText('siteName', _('siteName'));
+            safeSetText('optionsLabel', _('optionsLabel'));
+            safeSetText('optionsBreadcrumb', _('optionsBreadcrumb'));
+            safeSetText('homeLink', _('home'));
+            safeSetText('langBtn', _('langBtn'));
+
+            safeSetText('optionsTitle', _('optionsTitle'));
+            safeSetText('optionsIntro', _('optionsIntro'));
+            safeSetText('displayTitle', _('displayTitle'));
+            safeSetText('settingShowSlogan', _('settingShowSlogan'));
+            safeSetText('settingShowSloganDesc', _('settingShowSloganDesc'));
+            safeSetText('settingShowHotPosts', _('settingShowHotPosts'));
+            safeSetText('settingShowHotPostsDesc', _('settingShowHotPostsDesc'));
+            safeSetText('settingShowBoards', _('settingShowBoards'));
+            safeSetText('settingShowBoardsDesc', _('settingShowBoardsDesc'));
+
+            safeSetText('profileTitle', _('profileTitle'));
+            safeSetText('settingShowTopics', _('settingShowTopics'));
+            safeSetText('settingShowTopicsDesc', _('settingShowTopicsDesc'));
+            safeSetText('settingShowReplies', _('settingShowReplies'));
+            safeSetText('settingShowRepliesDesc', _('settingShowRepliesDesc'));
+            safeSetText('settingShowLikes', _('settingShowLikes'));
+            safeSetText('settingShowLikesDesc', _('settingShowLikesDesc'));
+            safeSetText('settingShowFollowStats', _('settingShowFollowStats'));
+            safeSetText('settingShowFollowStatsDesc', _('settingShowFollowStatsDesc'));
+
+            safeSetText('actionsTitle', _('actionsTitle'));
+            safeSetText('resetDefaultsBtn', _('resetDefaultsBtn'));
+            safeSetText('syncFromCloudBtn', _('syncFromCloudBtn'));
+            safeSetText('exportSettingsBtn', _('exportSettingsBtn'));
+            safeSetText('importSettingsBtn', _('importSettingsBtn'));
+            safeSetText('clearSettingsBtn', _('clearSettingsBtn'));
+
+            safeSetText('settingsLocationLabel', _('settingsLocationLabel'));
+            safeSetText('settingsLocation', _('settingsLocation'));
+            safeSetText('settingsVersionLabel', _('settingsVersionLabel'));
+            safeSetText('settingsVersion', _('settingsVersion'));
+
+            safeSetText('aboutLink', _('about'));
+            safeSetText('rulesLink', _('rules'));
+            safeSetText('contactLink', _('contact'));
+            safeSetText('aiNotice', _('aiNotice'));
+
+            // 登录提示
+            safeSetHtml('loginRequiredMsg', _('loginRequiredMsg'));
+
+            renderUserNav();
+            updateSyncStatus();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const data = localStorage.getItem('5vch_user');
+                return data ? JSON.parse(data) : null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            if (user && user.loggedIn) {
+                nav.innerHTML = `
+                    <span style="font-size:14px;">${_('welcome')}，<b>${user.username}</b></span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  设置管理 - 云端存储
+        // ============================================================
+
+        const SETTINGS_KEY = '5vch_user_settings';
+
+        // 默认设置
+        const DEFAULT_SETTINGS = {
+            showSlogan: true,
+            showHotPosts: true,
+            showBoards: true,
+            showTopics: true,
+            showReplies: true,
+            showLikes: true,
+            showFollowStats: true
+        };
+
+        // 获取当前登录用户名
+        function getCurrentUsername() {
+            const user = getCurrentUser();
+            return user && user.loggedIn ? user.username : null;
+        }
+
+        // 从服务器获取用户设置
+        async function fetchUserSettingsFromCloud(username) {
+            try {
+                const result = await DB.get(username);
+                if (result && result.success !== false) {
+                    const userData = result;
+                    if (userData.profileSettings) {
+                        return { ...DEFAULT_SETTINGS, ...userData.profileSettings };
+                    }
+                }
+                return null;
+            } catch (e) {
+                console.warn('从云端获取设置失败:', e);
+                return null;
+            }
+        }
+
+        // 保存设置到服务器
+        async function saveSettingsToCloud(username, settings) {
+            try {
+                const result = await DB.put(username, { profileSettings: settings });
+                return result && result.success !== false;
+            } catch (e) {
+                console.warn('保存设置到云端失败:', e);
+                return false;
+            }
+        }
+
+        // 获取所有设置（优先云端）
+        async function loadSettings() {
+            const username = getCurrentUsername();
+            let settings = { ...DEFAULT_SETTINGS };
+            let fromCloud = false;
+
+            if (username) {
+                // 已登录：从云端加载
+                const cloudSettings = await fetchUserSettingsFromCloud(username);
+                if (cloudSettings) {
+                    settings = cloudSettings;
+                    fromCloud = true;
+                } else {
+                    // 云端没有，尝试从本地加载
+                    const localSettings = getLocalSettings();
+                    if (localSettings) {
+                        settings = localSettings;
+                    }
+                }
+            } else {
+                // 未登录：从本地加载
+                const localSettings = getLocalSettings();
+                if (localSettings) {
+                    settings = localSettings;
+                }
+            }
+
+            return { settings, fromCloud };
+        }
+
+        // 获取本地设置
+        function getLocalSettings() {
+            try {
+                const data = localStorage.getItem(SETTINGS_KEY);
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    return { ...DEFAULT_SETTINGS, ...parsed };
+                }
+            } catch (e) { /* 忽略 */ }
+            return null;
+        }
+
+        // 保存设置（自动判断云端或本地）
+        async function saveSettings(settings) {
+            const username = getCurrentUsername();
+
+            // 始终保存到本地作为缓存
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+            if (username) {
+                // 已登录：保存到云端
+                const success = await saveSettingsToCloud(username, settings);
+                if (success) {
+                    updateSyncStatus(true);
+                    return true;
+                } else {
+                    showToast(_('syncFail'), 'error');
+                    updateSyncStatus(false);
+                    return false;
+                }
+            } else {
+                // 未登录：仅保存到本地
+                updateSyncStatus(false);
+                return true;
+            }
+        }
+
+        // 保存单个设置
+        async function saveSetting(key, value) {
+            const current = { ...getCurrentSettings() };
+            current[key] = value;
+            await saveSettings(current);
+            updateUI(key, value);
+            showSavedIndicator(key);
+        }
+
+        // 获取当前设置（从内存或本地）
+        function getCurrentSettings() {
+            // 优先从内存读取
+            if (window._settingsCache) {
+                return { ...window._settingsCache };
+            }
+            // 从本地读取
+            const local = getLocalSettings();
+            if (local) {
+                window._settingsCache = { ...local };
+                return { ...local };
+            }
+            return { ...DEFAULT_SETTINGS };
+        }
+
+        // 切换设置
+        async function toggleSetting(key) {
+            const checkbox = document.getElementById(key);
+            const value = checkbox.checked;
+            await saveSetting(key, value);
+        }
+
+        // 更新 UI（开关状态 + 文字状态）
+        function updateUI(key, value) {
+            const checkbox = document.getElementById(key);
+            if (checkbox) checkbox.checked = value;
+
+            const statusMap = {
+                'showSlogan': 'sloganStatus',
+                'showHotPosts': 'hotPostsStatus',
+                'showBoards': 'boardsStatus',
+                'showTopics': 'topicsStatus',
+                'showReplies': 'repliesStatus',
+                'showLikes': 'likesStatus',
+                'showFollowStats': 'followStatsStatus'
+            };
+
+            const statusEl = document.getElementById(statusMap[key]);
+            if (statusEl) {
+                statusEl.textContent = value ? _('on') : _('off');
+                statusEl.className = 'status ' + (value ? 'on' : 'off');
+            }
+        }
+
+        // 显示已保存指示器
+        function showSavedIndicator(key) {
+            const map = {
+                'showSlogan': 'sloganSaved',
+                'showHotPosts': 'hotPostsSaved',
+                'showBoards': 'boardsSaved',
+                'showTopics': 'topicsSaved',
+                'showReplies': 'repliesSaved',
+                'showLikes': 'likesSaved',
+                'showFollowStats': 'followStatsSaved'
+            };
+            const el = document.getElementById(map[key]);
+            if (el) {
+                el.textContent = '✅ ' + _('settingSaved');
+                el.classList.add('show');
+                clearTimeout(el._timer);
+                el._timer = setTimeout(() => {
+                    el.classList.remove('show');
+                }, 2000);
+            }
+        }
+
+        // 初始化所有设置 UI
+        async function initSettingsUI() {
+            const { settings, fromCloud } = await loadSettings();
+            window._settingsCache = { ...settings };
+
+            Object.keys(DEFAULT_SETTINGS).forEach(key => {
+                updateUI(key, settings[key]);
+            });
+
+            // 更新同步状态
+            updateSyncStatus(fromCloud);
+            updateLoginStatus();
+        }
+
+        // 更新同步状态显示
+        function updateSyncStatus(isCloud) {
+            const statusText = document.getElementById('syncStatusText');
+            if (!statusText) return;
+
+            const username = getCurrentUsername();
+            if (username) {
+                if (isCloud === true) {
+                    statusText.textContent = _('syncStatusCloud');
+                    statusText.style.color = '#006600';
+                } else if (isCloud === false) {
+                    statusText.textContent = '📁 本地缓存（未同步）';
+                    statusText.style.color = '#cc8800';
+                } else {
+                    statusText.textContent = _('syncStatusLoading');
+                    statusText.style.color = '#666';
+                }
+            } else {
+                statusText.textContent = _('syncStatusLocal');
+                statusText.style.color = '#999';
+            }
+        }
+
+        // 更新登录状态显示
+        function updateLoginStatus() {
+            const username = getCurrentUsername();
+            const loginMsg = document.getElementById('loginRequiredMsg');
+            const settingsGroups = document.querySelectorAll('.setting-group');
+            const actionButtons = document.querySelectorAll('.action-row button');
+
+            if (username) {
+                if (loginMsg) loginMsg.style.display = 'none';
+                settingsGroups.forEach(el => el.style.opacity = '1');
+                actionButtons.forEach(el => el.disabled = false);
+            } else {
+                if (loginMsg) loginMsg.style.display = 'block';
+                settingsGroups.forEach(el => el.style.opacity = '0.5');
+                actionButtons.forEach(el => {
+                    if (el.id !== 'syncFromCloudBtn' && el.id !== 'exportSettingsBtn') {
+                        el.disabled = true;
+                    }
+                });
+                // 允许导出和导入，但提示
+            }
+        }
+
+        // ============================================================
+        //  操作功能
+        // ============================================================
+
+        // 恢复默认设置
+        async function resetToDefaults() {
+            if (!confirm(_('resetConfirm'))) return;
+            const username = getCurrentUsername();
+            if (!username) {
+                showToast(_('loginRequired'), 'error');
+                return;
+            }
+
+            const settings = { ...DEFAULT_SETTINGS };
+            const success = await saveSettingsToCloud(username, settings);
+            if (success) {
+                window._settingsCache = { ...settings };
+                Object.keys(DEFAULT_SETTINGS).forEach(key => {
+                    updateUI(key, settings[key]);
+                });
+                updateSyncStatus(true);
+                showToast(_('resetDone'), 'success');
+            } else {
+                showToast(_('syncFail'), 'error');
+            }
+        }
+
+        // 从云端同步
+        async function syncFromCloud() {
+            const username = getCurrentUsername();
+            if (!username) {
+                showToast(_('loginRequired'), 'error');
+                return;
+            }
+
+            const cloudSettings = await fetchUserSettingsFromCloud(username);
+            if (cloudSettings) {
+                window._settingsCache = { ...cloudSettings };
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(cloudSettings));
+                Object.keys(DEFAULT_SETTINGS).forEach(key => {
+                    updateUI(key, cloudSettings[key]);
+                });
+                updateSyncStatus(true);
+                showToast(_('syncFromCloudSuccess'), 'success');
+            } else {
+                showToast(_('syncFromCloudFail'), 'error');
+            }
+        }
+
+        // 导出设置
+        function exportSettings() {
+            const settings = getCurrentSettings();
+            const data = {
+                exportTime: new Date().toISOString(),
+                version: '1.0.0',
+                settings: settings,
+                username: getCurrentUsername() || 'local'
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '5vch_settings_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(_('exportDone'), 'success');
+        }
+
+        // 导入设置
+        async function importSettings(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data.settings || typeof data.settings !== 'object') {
+                        showToast(_('importFailed'), 'error');
+                        return;
+                    }
+                    
+                    // 合并导入的设置
+                    const settings = { ...DEFAULT_SETTINGS };
+                    Object.keys(DEFAULT_SETTINGS).forEach(key => {
+                        if (data.settings[key] !== undefined) {
+                            settings[key] = data.settings[key];
+                        }
+                    });
+
+                    // 保存到本地和云端
+                    const username = getCurrentUsername();
+                    if (username) {
+                        const success = await saveSettingsToCloud(username, settings);
+                        if (!success) {
+                            showToast(_('syncFail'), 'error');
+                            return;
+                        }
+                    }
+                    
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                    window._settingsCache = { ...settings };
+                    
+                    Object.keys(DEFAULT_SETTINGS).forEach(key => {
+                        updateUI(key, settings[key]);
+                    });
+                    updateSyncStatus(!!username);
+                    showToast(_('importDone'), 'success');
+                } catch (err) {
+                    showToast(_('importFailed') + ': ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // 清除所有设置
+        async function clearAllSettings() {
+            if (!confirm(_('clearConfirm'))) return;
+            const username = getCurrentUsername();
+            
+            // 清除本地
+            localStorage.removeItem(SETTINGS_KEY);
+            
+            // 恢复默认并同步到云端
+            if (username) {
+                const success = await saveSettingsToCloud(username, { ...DEFAULT_SETTINGS });
+                if (!success) {
+                    showToast(_('syncFail'), 'error');
+                    return;
+                }
+            }
+            
+            window._settingsCache = { ...DEFAULT_SETTINGS };
+            Object.keys(DEFAULT_SETTINGS).forEach(key => {
+                updateUI(key, DEFAULT_SETTINGS[key]);
+            });
+            updateSyncStatus(!!username);
+            showToast(_('clearDone'), 'success');
+        }
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+
+        window.onload = async function() {
+            applyTranslation();
+            await initSettingsUI();
+
+            document.addEventListener('click', function(e) {
+                const menu = document.getElementById('langMenu');
+                const btn = e.target.closest('button');
+                if (btn && btn.id === 'langBtn') return;
+                if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+            });
+
+            console.log('✅ options.html 加载完成（云端存储版）');
+        };
+    </script>
+</body>
+
+</html>

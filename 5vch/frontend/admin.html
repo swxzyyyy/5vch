@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <title>5vch - Admin 后台管理系统</title>
+    <script src="db.js" defer></script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text: #111827;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --primary: #2563eb;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --card: #fff;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --card: #1e293b;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* 头部导航 */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-group img {
+            height: 60px;
+            width: auto;
+        }
+
+        .logo-title h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .logo-title .breadcrumb {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* 按钮通用 */
+        button {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.15s ease;
+        }
+
+        button:hover {
+            background: var(--border);
+        }
+
+        button.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        button.success {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        button.danger {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        button.outline-danger {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: transparent;
+        }
+
+        /* 统计卡片 */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        /* Tab导航 */
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tab-nav button {
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 6px 6px 0 0;
+            padding: 10px 16px;
+            background: transparent;
+        }
+
+        .tab-nav button.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        /* 表格 */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+        }
+
+        tr:hover td {
+            background: var(--bg-secondary);
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+
+        .action-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* 分页 */
+        .pagination {
+            margin-top: 12px;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .pagination span.current {
+            padding: 4px 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 4px;
+        }
+
+        /* 弹窗遮罩 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 16px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--card);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            padding: 0;
+        }
+
+        .modal-body {
+            padding: 16px;
+        }
+
+        .modal-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Toast提示 */
+        .toast-container {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 12px 16px;
+            border-radius: 8px;
+            min-width: 260px;
+            box-shadow: var(--shadow);
+            animation: toastIn 0.2s ease;
+        }
+
+        .toast.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .toast.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecdd3;
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* 登录验证弹窗（全屏） */
+        .auth-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .auth-error {
+            color: var(--danger);
+            font-size: 13px;
+            margin: 8px 0;
+            display: none;
+        }
+
+        .auth-error.show {
+            display: block;
+        }
+
+        /* 加载骨架 */
+        .skeleton {
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.6
+            }
+
+            50% {
+                opacity: 1
+            }
+
+            100% {
+                opacity: 0.6
+            }
+        }
+
+        /* 底部版权 */
+        .footer {
+            margin-top: 30px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* 响应式适配 */
+        @media (max-width:768px) {
+            .header-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-box {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 顶部头部 -->
+        <div class="header-bar">
+            <div class="logo-group">
+                <img src="doubao.png" alt="site logo">
+                <div class="logo-title">
+                    <h1>5vch Admin</h1>
+                    <div class="breadcrumb"><a href="index.html">首页</a> > 后台管理系统</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="themeToggle">🌓 切换主题</button>
+                <button id="refreshAllBtn">🔄 刷新全部数据</button>
+                <button id="exportAllBtn">📦 导出全站数据</button>
+                <button class="outline-danger" id="logoutAdminBtn">🚪 退出管理</button>
+            </div>
+        </div>
+
+        <!-- 数据统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="label">总注册用户</div>
+                <div class="value" id="statUserTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">全部帖子</div>
+                <div class="value" id="statPostTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">总回复数</div>
+                <div class="value" id="statReplyTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">总点赞</div>
+                <div class="value" id="statLikeTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">关注关系</div>
+                <div class="value" id="statFollowTotal">0</div>
+            </div>
+        </div>
+
+        <!-- Tab 切换导航 -->
+        <div class="tab-nav">
+            <button data-tab="users" class="active">👤 用户管理</button>
+            <button data-tab="posts">📝 帖子管理</button>
+            <button data-tab="follows">🔗 关注关系</button>
+            <button data-tab="boards">📂 板块配置</button>
+        </div>
+
+        <!-- Tab 容器 -->
+        <div class="tab-panels">
+            <!-- 用户管理面板 -->
+            <div class="tab-panel" data-panel="users">
+                <div class="toolbar">
+                    <input class="search-input" type="search" id="userSearch" placeholder="搜索用户名 / 邮箱">
+                    <button id="userSearchBtn">搜索</button>
+                    <button id="userClearBtn">清空</button>
+                    <span id="userCountTip"></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>用户名</th>
+                                <th>邮箱</th>
+                                <th>注册时间</th>
+                                <th>发帖</th>
+                                <th>回复</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <tr class="empty-row">
+                                <td colspan="6">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="userPagination"></div>
+            </div>
+
+            <!-- 帖子管理面板 -->
+            <div class="tab-panel" data-panel="posts" style="display:none;">
+                <div class="toolbar">
+                    <select id="postBoardFilter">
+                        <option value="all">全部板块</option>
+                    </select>
+                    <input class="search-input" type="search" id="postSearch" placeholder="搜索标题/作者">
+                    <button id="postSearchBtn">搜索</button>
+                    <button id="postClearBtn">清空</button>
+                    <span id="postCountTip"></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>板块</th>
+                                <th>标题</th>
+                                <th>作者</th>
+                                <th>发布时间</th>
+                                <th>回复/浏览/点赞</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="postTableBody">
+                            <tr class="empty-row">
+                                <td colspan="6">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="postPagination"></div>
+            </div>
+
+            <!-- 关注管理面板 -->
+            <div class="tab-panel" data-panel="follows" style="display:none;">
+                <div class="toolbar">
+                    <input class="search-input" type="search" id="followSearch" placeholder="搜索关注者/被关注者">
+                    <button id="followSearchBtn">搜索</button>
+                    <button id="followClearBtn">清空</button>
+                    <span id="followCountTip"></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>关注者</th>
+                                <th>被关注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="followTableBody">
+                            <tr class="empty-row">
+                                <td colspan="3">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="followPagination"></div>
+            </div>
+
+            <!-- 板块管理面板（新增） -->
+            <div class="tab-panel" data-panel="boards" style="display:none;">
+                <div class="toolbar">
+                    <span>两级分类配置（仅查看，需后端扩展编辑接口）</span>
+                </div>
+                <div id="boardListWrap"></div>
+            </div>
+        </div>
+
+        <!-- 底部版权 -->
+        <div class="footer">
+            5vch Community &copy; 2026 | 后台管理系统 v2.0
+        </div>
+    </div>
+
+    <!-- 弹窗容器 -->
+    <div class="toast-container" id="toastBox"></div>
+
+    <!-- 用户编辑弹窗 -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>编辑用户信息</h3>
+                <button class="modal-close modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label>用户名（不可修改）</label>
+                    <input disabled id="editUserName">
+                </div>
+                <div class="field">
+                    <label>邮箱</label>
+                    <input type="email" id="editUserEmail">
+                </div>
+                <div class="field">
+                    <label>重置密码（留空不修改）</label>
+                    <input type="password" id="editUserPwd">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-close-btn">取消</button>
+                <button class="danger" id="deleteUserModalBtn">删除该用户</button>
+                <button class="success" id="saveUserEditBtn">保存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帖子编辑弹窗 -->
+    <div class="modal-overlay" id="postModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>编辑帖子</h3>
+                <button class="modal-close modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label>所属板块</label>
+                    <input disabled id="editPostBoard">
+                </div>
+                <div class="field">
+                    <label>帖子标题</label>
+                    <input id="editPostTitle">
+                </div>
+                <div class="field">
+                    <label>帖子内容</label>
+                    <textarea id="editPostContent"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-close-btn">取消</button>
+                <button class="danger" id="deletePostModalBtn">删除帖子</button>
+                <button class="success" id="savePostEditBtn">保存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理员登录验证全屏界面 -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-card">
+            <h2>🔐 管理员身份验证</h2>
+            <div class="auth-error" id="authErr"></div>
+            <div class="field">
+                <label>管理员账号</label>
+                <input type="text" id="authUserInput" placeholder="admin">
+            </div>
+            <div class="field">
+                <label>管理员密码</label>
+                <input type="password" id="authPwdInput" placeholder="admin123">
+            </div>
+            <div style="margin-top:20px;display:flex;gap:8px;">
+                <button style="flex:1" onclick="location.href='index.html'">返回首页</button>
+                <button class="primary" style="flex:1" id="authSubmitBtn">验证登录</button>
+            </div>
+            <div style="margin-top:12px;font-size:12px;color:var(--text-light);text-align:center;">
+                默认管理员账号：admin / admin123
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================== 全局常量配置 ======================
+        const PAGE_SIZE = 15;
+        const ADMIN_LOCAL_KEY = "5vch_admin_session_v2";
+        let currentTab = "users";
+        let currentPage = 1;
+        let editTarget = null;
+        let allBoardList = [];
+        let cacheUsers = [];
+        let cachePosts = [];
+        let cacheFollows = [];
+
+        // ====================== 工具类 ======================
+        const Utils = {
+            // Toast提示
+            toast(msg, type = "success") {
+                const box = document.getElementById("toastBox");
+                const el = document.createElement("div");
+                el.className = `toast ${type}`;
+                el.innerText = msg;
+                box.appendChild(el);
+                setTimeout(() => el.remove(), 3000);
+            },
+            // 格式化时间
+            formatTs(ts) {
+                if (!ts) return "-";
+                const d = new Date(ts);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+            },
+            // 关闭所有弹窗
+            closeAllModal() {
+                document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("show"));
+                editTarget = null;
+            },
+            // 切换深色浅色主题
+            initTheme() {
+                const saved = localStorage.getItem("admin_theme");
+                if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+                document.getElementById("themeToggle").onclick = () => {
+                    const isDark = document.documentElement.hasAttribute("data-theme");
+                    if (isDark) {
+                        document.documentElement.removeAttribute("data-theme");
+                        localStorage.setItem("admin_theme", "light");
+                    } else {
+                        document.documentElement.setAttribute("data-theme", "dark");
+                        localStorage.setItem("admin_theme", "dark");
+                    }
+                }
+            },
+            // 生成分页HTML
+            renderPagination(wrapId, total) {
+                const wrap = document.getElementById(wrapId);
+                if (total <= 1) return wrap.innerHTML = "";
+                let html = "";
+                if (currentPage > 1) html += `<button onclick="changePage(${currentPage - 1})">上一页</button>`;
+                for (let i = 1; i <= total; i++) {
+                    if (i === currentPage) html += `<span class="current">${i}</span>`;
+                    else html += `<button onclick="changePage(${i})">${i}</button>`;
+                }
+                if (currentPage < total) html += `<button onclick="changePage(${currentPage + 1})">下一页</button>`;
+                wrap.innerHTML = html;
+            }
+        }
+
+        // ====================== 权限校验 ======================
+        const Auth = {
+            check() {
+                return localStorage.getItem(ADMIN_LOCAL_KEY) === "valid";
+            },
+            setValid() {
+                localStorage.setItem(ADMIN_LOCAL_KEY, "valid");
+            },
+            clear() {
+                localStorage.removeItem(ADMIN_LOCAL_KEY);
+            },
+            async login(username, pwd) {
+                // 1. 硬编码管理员兜底
+                const adminMap = { admin: "admin123", 管理员: "admin123" };
+                if (adminMap[username] && adminMap[username] === pwd) {
+                    Auth.setValid();
+                    return { ok: true };
+                }
+                // 2. 请求后端校验用户是否管理员（后端users表可新增isAdmin字段）
+                const res = await DB.get(username);
+                if (!res) return { ok: false, msg: "账号不存在" };
+                if (res.password !== pwd) return { ok: false, msg: "密码错误" };
+                // 此处可加后端isAdmin权限判断
+                Auth.setValid();
+                return { ok: true };
+            }
+        }
+
+        // ====================== 数据加载层 ======================
+        const DataLoader = {
+            async loadAll() {
+                try {
+                    const [users, posts, follows, boards] = await Promise.all([
+                        DB.getAll(),
+                        DB.getAllPosts(),
+                        DB.getAllFollows(),
+                        DB.getAllBoards()
+                    ]);
+                    cacheUsers = users;
+                    cachePosts = posts;
+                    cacheFollows = follows;
+                    allBoardList = boards;
+                    this.fillBoardFilter();
+                    this.calcStats();
+                    return true;
+                } catch (e) {
+                    Utils.toast("数据加载失败：" + e.message, "error");
+                    return false;
+                }
+            },
+            fillBoardFilter() {
+                const sel = document.getElementById("postBoardFilter");
+                sel.innerHTML = `<option value="all">全部板块</option>`;
+                allBoardList.forEach(b => {
+                    const opt = document.createElement("option");
+                    opt.value = b.id;
+                    opt.innerText = `${b.icon} ${b.name}`;
+                    sel.appendChild(opt);
+                })
+            },
+            calcStats() {
+                let replyTotal = 0, likeTotal = 0;
+                cachePosts.forEach(p => {
+                    replyTotal += p.replies ?? 0;
+                    likeTotal += p.likes ?? 0;
+                })
+                document.getElementById("statUserTotal").innerText = cacheUsers.length;
+                document.getElementById("statPostTotal").innerText = cachePosts.length;
+                document.getElementById("statReplyTotal").innerText = replyTotal;
+                document.getElementById("statLikeTotal").innerText = likeTotal;
+                document.getElementById("statFollowTotal").innerText = cacheFollows.length;
+            }
+        }
+
+        // ====================== 渲染层 ======================
+        const Render = {
+            // 切换Tab面板
+            switchTab(tabKey) {
+                currentTab = tabKey;
+                currentPage = 1;
+                document.querySelectorAll(".tab-nav button").forEach(b => {
+                    b.classList.toggle("active", b.dataset.tab === tabKey);
+                })
+                document.querySelectorAll(".tab-panel").forEach(p => {
+                    p.style.display = p.dataset.panel === tabKey ? "block" : "none";
+                })
+                this.renderCurrentTab();
+            },
+            renderCurrentTab() {
+                switch (currentTab) {
+                    case "users": return this.users();
+                    case "posts": return this.posts();
+                    case "follows": return this.follows();
+                    case "boards": return this.boards();
+                }
+            },
+            // 用户列表渲染
+            users() {
+                const kw = document.getElementById("userSearch").value.trim().toLowerCase();
+                let list = [...cacheUsers];
+                if (kw) list = list.filter(u => u.username.toLowerCase().includes(kw) || u.email?.toLowerCase().includes(kw));
+                list.sort((a, b) => new Date(b.regDate) - new Date(a.regDate));
+                const totalPage = Math.ceil(list.length / PAGE_SIZE) || 1;
+                if (currentPage > totalPage) currentPage = totalPage;
+                const slice = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+                document.getElementById("userCountTip").innerText = `共 ${list.length} 位用户`;
+                const tbody = document.getElementById("userTableBody");
+                if (slice.length === 0) {
+                    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">暂无匹配用户</td></tr>`;
+                } else {
+                    let html = "";
+                    slice.forEach(u => {
+                        const userPosts = cachePosts.filter(p => p.author === u.username);
+                        let replyCnt = 0;
+                        cachePosts.forEach(p => p.replyList?.forEach(r => { if (r.author === u.username) replyCnt++ }));
+                        html += `
+                <tr>
+                    <td>${u.username}</td>
+                    <td>${u.email || "-"}</td>
+                    <td>${Utils.formatTs(u.regDate)}</td>
+                    <td>${userPosts.length}</td>
+                    <td>${replyCnt}</td>
+                    <td class="action-group">
+                        <button onclick="openUserEdit('${u.username}')">编辑</button>
+                        <button class="danger" onclick="deleteUserConfirm('${u.username}')">删除</button>
+                    </td>
+                </tr>`
+                    })
+                    tbody.innerHTML = html;
+                }
+                Utils.renderPagination("userPagination", totalPage);
+            },
+            // 帖子列表渲染
+            posts() {
+                const kw = document.getElementById("postSearch").value.trim().toLowerCase();
+                const boardId = document.getElementById("postBoardFilter").value;
+                let list = [...cachePosts];
+                if (boardId !== "all") list = list.filter(p => p.boardId === boardId);
+                if (kw) list = list.filter(p => p.title.toLowerCase().includes(kw) || p.author.toLowerCase().includes(kw));
+                list.sort((a, b) => b.timestamp - a.timestamp);
+                const totalPage = Math.ceil(list.length / PAGE_SIZE) || 1;
+                if (currentPage > totalPage) currentPage = totalPage;
+                const slice = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+                document.getElementById("postCountTip").innerText = `共 ${list.length} 篇帖子`;
+                const tbody = document.getElementById("postTableBody");
+                if (slice.length === 0) {
+                    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">暂无匹配帖子</td></tr>`;
+                } else {
+                    let html = "";
+                    slice.forEach(p => {
+                        const board = allBoardList.find(b => b.id === p.boardId);
+                        const boardName = board ? `${board.icon} ${board.name}` : "未知板块";
+                        html += `
+                <tr>
+                    <td>${boardName}</td>
+                    <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.title}</td>
+                    <td>${p.anonymous ? "匿名" : p.author}</td>
+                    <td>${Utils.formatTs(p.timestamp)}</td>
+                    <td>${p.replies ?? 0} / ${p.views ?? 0} / ${p.likes ?? 0}</td>
+                    <td class="action-group">
+                        <button onclick="openPostEdit('${p.boardId}','${p.id}')">编辑</button>
+                        <button class="danger" onclick="deletePostConfirm('${p.boardId}','${p.id}')">删除</button>
+                    </td>
+                </tr>`
+                    })
+                    tbody.innerHTML = html;
+                }
+                Utils.renderPagination("postPagination", totalPage);
+            },
+            // 关注关系渲染
+            follows() {
+                const kw = document.getElementById("followSearch").value.trim().toLowerCase();
+                let list = [...cacheFollows];
+                if (kw) list = list.filter(f => f.follower.toLowerCase().includes(kw) || f.following.toLowerCase().includes(kw));
+                const totalPage = Math.ceil(list.length / PAGE_SIZE) || 1;
+                if (currentPage > totalPage) currentPage = totalPage;
+                const slice = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+                document.getElementById("followCountTip").innerText = `共 ${list.length} 条关注`;
+                const tbody = document.getElementById("followTableBody");
+                if (slice.length === 0) {
+                    tbody.innerHTML = `<tr class="empty-row"><td colspan="3">暂无匹配关注关系</td></tr>`;
+                } else {
+                    let html = "";
+                    slice.forEach(f => {
+                        html += `
+                <tr>
+                    <td>${f.follower}</td>
+                    <td>${f.following}</td>
+                    <td class="action-group">
+                        <button class="danger" onclick="deleteFollowConfirm('${f.id}')">删除</button>
+                    </td>
+                </tr>`
+                    })
+                    tbody.innerHTML = html;
+                }
+                Utils.renderPagination("followPagination", totalPage);
+            },
+            // 板块列表
+            boards() {
+                const wrap = document.getElementById("boardListWrap");
+                let html = "";
+                const catMap = {};
+                allBoardList.forEach(b => {
+                    if (!catMap[b.categoryId]) catMap[b.categoryId] = [];
+                    catMap[b.categoryId].push(b);
+                })
+                for (const c in catMap) {
+                    const boards = catMap[c];
+                    html += `<div style="margin-bottom:16px;border:1px solid var(--border);border-radius:8px;padding:12px;">
+                <h4 style="margin:0 0 8px 0;">分类ID：${c}</h4>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;">`;
+                    boards.forEach(b => {
+                        html += `<div style="padding:8px;border:1px solid var(--border);border-radius:6px;">${b.icon} ${b.name} (ID:${b.id})</div>`;
+                    })
+                    html += `</div></div>`;
+                }
+                wrap.innerHTML = html;
+            }
+        }
+
+        // ====================== 操作函数 ======================
+        // 分页跳转
+        window.changePage = function (page) {
+            currentPage = page;
+            Render.renderCurrentTab();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        // 切换Tab绑定
+        document.querySelectorAll(".tab-nav button").forEach(b => {
+            b.onclick = () => Render.switchTab(b.dataset.tab);
+        })
+        // 刷新全部
+        document.getElementById("refreshAllBtn").onclick = async () => {
+            Utils.toast("正在加载数据...");
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+            Utils.toast("数据刷新完成");
+        }
+        // 导出全站JSON
+        document.getElementById("exportAllBtn").onclick = () => {
+            const data = {
+                exportTime: new Date().toISOString(),
+                users: cacheUsers,
+                posts: cachePosts,
+                follows: cacheFollows,
+                boards: allBoardList
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `5vch_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            Utils.toast("数据导出成功");
+        }
+        // 退出管理员
+        document.getElementById("logoutAdminBtn").onclick = () => {
+            if (confirm("确定退出管理员后台？")) {
+                Auth.clear();
+                location.reload();
+            }
+        }
+        // 搜索绑定
+        document.getElementById("userSearchBtn").onclick = () => Render.users();
+        document.getElementById("userClearBtn").onclick = () => {
+            document.getElementById("userSearch").value = "";
+            Render.users();
+        }
+        document.getElementById("postSearchBtn").onclick = () => Render.posts();
+        document.getElementById("postClearBtn").onclick = () => {
+            document.getElementById("postSearch").value = "";
+            Render.posts();
+        }
+        document.getElementById("postBoardFilter").onchange = () => Render.posts();
+        document.getElementById("followSearchBtn").onclick = () => Render.follows();
+        document.getElementById("followClearBtn").onclick = () => {
+            document.getElementById("followSearch").value = "";
+            Render.follows();
+        }
+        // 关闭弹窗通用
+        document.querySelectorAll(".modal-close-btn").forEach(btn => {
+            btn.onclick = Utils.closeAllModal;
+        })
+
+        // 用户编辑弹窗
+        window.openUserEdit = async function (username) {
+            const user = cacheUsers.find(u => u.username === username);
+            if (!user) return Utils.toast("用户不存在", "error");
+            editTarget = { type: "user", data: user };
+            document.getElementById("editUserName").value = user.username;
+            document.getElementById("editUserEmail").value = user.email || "";
+            document.getElementById("editUserPwd").value = "";
+            document.getElementById("userModal").classList.add("show");
+        }
+        // 保存用户编辑
+        document.getElementById("saveUserEditBtn").onclick = async () => {
+            if (!editTarget || editTarget.type !== "user") return;
+            const email = document.getElementById("editUserEmail").value.trim();
+            const pwd = document.getElementById("editUserPwd").value.trim();
+            if (email && !email.includes("@")) return Utils.toast("邮箱格式错误", "error");
+            const payload = { email };
+            if (pwd) payload.password = pwd;
+            const res = await DB.update(editTarget.data.username, payload);
+            if (!res.success) return Utils.toast(res.message, "error");
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+            Utils.closeAllModal();
+            Utils.toast("用户信息已更新");
+        }
+        // 删除用户弹窗按钮
+        document.getElementById("deleteUserModalBtn").onclick = async () => {
+            if (!editTarget || editTarget.type !== "user") return;
+            if (!confirm(`确认永久删除用户【${editTarget.data.username}】，所有帖子、回复、关注全部清除？`)) return;
+            const res = await DB.delete(editTarget.data.username);
+            if (!res.success) return Utils.toast(res.message, "error");
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+            Utils.closeAllModal();
+            Utils.toast("用户已彻底删除");
+        }
+        window.deleteUserConfirm = function (username) {
+            openUserEdit(username);
+            document.getElementById("deleteUserModalBtn").click();
+        }
+
+        // 帖子编辑弹窗
+        window.openPostEdit = async function (boardId, postId) {
+            const post = cachePosts.find(p => p.boardId === boardId && p.id === postId);
+            if (!post) return Utils.toast("帖子不存在", "error");
+            const board = allBoardList.find(b => b.id === boardId);
+            editTarget = { type: "post", boardId, data: post };
+            document.getElementById("editPostBoard").value = board ? `${board.icon} ${board.name}` : "未知";
+            document.getElementById("editPostTitle").value = post.title;
+            document.getElementById("editPostContent").value = post.content;
+            document.getElementById("postModal").classList.add("show");
+        }
+        // 保存帖子编辑
+        document.getElementById("savePostEditBtn").onclick = async () => {
+            if (!editTarget || editTarget.type !== "post") return;
+            const title = document.getElementById("editPostTitle").value.trim();
+            const content = document.getElementById("editPostContent").value.trim();
+            if (!title) return Utils.toast("标题不能为空", "error");
+            if (!content) return Utils.toast("内容不能为空", "error");
+            const res = await DB.updatePost(editTarget.data.id, { title, content });
+            if (!res.success) return Utils.toast(res.message, "error");
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+            Utils.closeAllModal();
+            Utils.toast("帖子已更新");
+        }
+        // 删除帖子弹窗按钮
+        document.getElementById("deletePostModalBtn").onclick = async () => {
+            if (!editTarget || editTarget.type !== "post") return;
+            if (!confirm("确认删除该帖子，连带所有回复一并清除？")) return;
+            const res = await DB.deletePost(editTarget.data.id);
+            if (!res.success) return Utils.toast(res.message, "error");
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+            Utils.closeAllModal();
+            Utils.toast("帖子已删除");
+        }
+        window.deletePostConfirm = function (boardId, postId) {
+            openPostEdit(boardId, postId);
+            document.getElementById("deletePostModalBtn").click();
+        }
+
+        // 删除关注关系
+        window.deleteFollowConfirm = async function (followId) {
+            if (!confirm("确认删除这条关注记录？")) return;
+            // 后端无单独删除follow接口，采用更新用户following/followers实现
+            const follow = cacheFollows.find(f => f.id === followId);
+            if (!follow) return;
+            await DB.unfollow(follow.follower, follow.following);
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+            Utils.toast("关注关系已移除");
+        }
+
+        // 管理员登录校验
+        document.getElementById("authSubmitBtn").onclick = async () => {
+            const user = document.getElementById("authUserInput").value.trim();
+            const pwd = document.getElementById("authPwdInput").value.trim();
+            const errBox = document.getElementById("authErr");
+            if (!user || !pwd) {
+                errBox.innerText = "请填写账号和密码";
+                errBox.classList.add("show");
+                return;
+            }
+            const res = await Auth.login(user, pwd);
+            if (!res.ok) {
+                errBox.innerText = res.msg;
+                errBox.classList.add("show");
+                return;
+            }
+            document.getElementById("authScreen").style.display = "none";
+            Utils.toast("管理员验证成功，欢迎进入后台");
+            await DataLoader.loadAll();
+            Render.renderCurrentTab();
+        }
+        // 登录回车
+        document.getElementById("authPwdInput").onkeydown = (e) => {
+            if (e.key === "Enter") document.getElementById("authSubmitBtn").click();
+        }
+
+        // 页面初始化
+        window.onload = async function () {
+            Utils.initTheme();
+            // 判断是否已登录管理员
+            if (Auth.check()) {
+                document.getElementById("authScreen").style.display = "none";
+                await DataLoader.loadAll();
+                Render.renderCurrentTab();
+            } else {
+                document.getElementById("authScreen").style.display = "flex";
+                document.getElementById("authUserInput").focus();
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5vch - 版规</title>
+    <script src="data.js" defer></script>
+    <script src="db.js" defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        a {
+            color: #0000EE;
+        }
+
+        a:visited {
+            color: #551A8B;
+        }
+
+        button {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:active {
+            border-style: inset;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 15px 0;
+        }
+
+        .lang-menu {
+            display: none;
+            position: absolute;
+            border: 1px solid #000;
+            background: #fff;
+            padding: 4px 0;
+            margin-top: 2px;
+            min-width: 80px;
+            z-index: 999;
+        }
+
+        .lang-menu a {
+            display: block;
+            padding: 4px 12px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .lang-menu a:hover {
+            background: #e0e0e0;
+        }
+
+        .toast {
+            border: 1px solid #000;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-color: #006600;
+            background: #f0fff0;
+        }
+
+        .toast.error {
+            border-color: #990000;
+            background: #fff0f0;
+        }
+
+        .lang-btn {
+            background: #f0f0f0;
+            border: 2px outset #d0d0d0;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .lang-btn:active {
+            border-style: inset;
+        }
+
+        .page-content {
+            padding: 10px 0;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .page-content h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 8px;
+        }
+
+        .page-content h3 {
+            font-size: 17px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        .page-content ul {
+            padding-left: 25px;
+        }
+
+        .page-content ul li {
+            margin: 4px 0;
+        }
+
+        .page-content .rule-box {
+            border: 1px solid #ccc;
+            padding: 12px 18px;
+            margin: 8px 0;
+            background: #f9f9f9;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .page-content .rule-box .num {
+            font-weight: bold;
+            font-size: 18px;
+            color: #666;
+            min-width: 32px;
+            padding-top: 2px;
+        }
+
+        .page-content .rule-box .content {
+            flex: 1;
+        }
+
+        .page-content .rule-box .content .title {
+            font-weight: bold;
+        }
+
+        .page-content .rule-box .content .desc {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .page-content .rule-box.danger {
+            border-color: #990000;
+            background: #fff5f5;
+        }
+
+        .page-content .rule-box.danger .num {
+            color: #990000;
+        }
+
+        .page-content .rule-box.warning {
+            border-color: #cc8800;
+            background: #fffff0;
+        }
+
+        .page-content .rule-box.warning .num {
+            color: #cc8800;
+        }
+
+        .page-content .rule-box.good {
+            border-color: #006600;
+            background: #f5fff5;
+        }
+
+        .page-content .rule-box.good .num {
+            color: #006600;
+        }
+
+        .page-content .highlight-box {
+            border: 1px solid #000;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            margin: 10px 0;
+        }
+
+        .page-content .highlight-box code {
+            background: #fff;
+            padding: 1px 6px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== 顶部导航 ===== -->
+    <table width="100%">
+        <tr>
+            <td align="left">
+                <img src="doubao.png" width="200" height="75" alt="logo">
+                <b style="font-size:24px;" id="siteName">5vch</b>
+                <span style="font-size:14px; color:#666;">> <span id="rulesLabel">版规</span></span>
+            </td>
+            <td align="right">
+                <div style="display:inline-block; position:relative;">
+                    <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 语言 ▼</button>
+                    <div id="langMenu" class="lang-menu">
+                        <a href="#" onclick="switchLang('zh')" id="langZh">中文 ✓</a>
+                        <a href="#" onclick="switchLang('en')" id="langEn">English</a>
+                    </div>
+                </div>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span id="userNav">
+                    <a href="login.html" id="loginLink">登录</a> | <a href="register.html" id="registerLink">注册</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ===== 面包屑 ===== -->
+    <div style="font-size:14px;">
+        <a href="index.html" id="homeLink">首页</a> > <b id="rulesBreadcrumb">版规</b>
+    </div>
+    <hr>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ===== 页面内容 ===== -->
+    <div class="page-content">
+        <h2 id="rulesTitle">📋 社区版规</h2>
+        <p id="rulesIntro">欢迎来到 5vch！为了维护良好的社区环境，请所有用户遵守以下规则。</p>
+
+        <div class="highlight-box">
+            <strong id="summaryTitle">📌 核心原则</strong>
+            <p id="summaryText" style="margin:5px 0 0 0;">尊重、理性、友善。违反规则将根据严重程度受到警告、删帖、封禁等处理。</p>
+        </div>
+
+        <h3 id="generalTitle">📌 通用规则</h3>
+
+        <div class="rule-box good">
+            <div class="num">1</div>
+            <div class="content">
+                <div class="title" id="rule1Title">尊重他人</div>
+                <div class="desc" id="rule1Desc">禁止人身攻击、辱骂、歧视（种族、性别、宗教等）。文明交流，求同存异。</div>
+            </div>
+        </div>
+
+        <div class="rule-box good">
+            <div class="num">2</div>
+            <div class="content">
+                <div class="title" id="rule2Title">理性讨论</div>
+                <div class="desc" id="rule2Desc">鼓励理性讨论，反对恶意引战、钓鱼、带节奏。讨论时应基于事实和逻辑。</div>
+            </div>
+        </div>
+
+        <div class="rule-box warning">
+            <div class="num">3</div>
+            <div class="content">
+                <div class="title" id="rule3Title">禁止剧透</div>
+                <div class="desc" id="rule3Desc">涉及剧透的内容请使用 <code>【剧透预警】</code> 标签或在标题中注明。尊重其他用户的观看体验。</div>
+            </div>
+        </div>
+
+        <div class="rule-box warning">
+            <div class="num">4</div>
+            <div class="content">
+                <div class="title" id="rule4Title">禁止灌水</div>
+                <div class="desc" id="rule4Desc">禁止无意义刷屏、纯表情回复、重复发帖。请贡献有价值的讨论内容。</div>
+            </div>
+        </div>
+
+        <div class="rule-box danger">
+            <div class="num">5</div>
+            <div class="content">
+                <div class="title" id="rule5Title">禁止违法内容</div>
+                <div class="desc" id="rule5Desc">禁止发布任何违法、违规、有害信息，包括但不限于：暴力、色情、赌博、毒品、恐怖主义相关内容。</div>
+            </div>
+        </div>
+
+        <div class="rule-box danger">
+            <div class="num">6</div>
+            <div class="content">
+                <div class="title" id="rule6Title">禁止侵犯隐私</div>
+                <div class="desc" id="rule6Desc">禁止发布他人隐私信息（人肉搜索、电话、地址等）。保护每个人的隐私权。</div>
+            </div>
+        </div>
+
+        <h3 id="boardRulesTitle">📂 各版块规则</h3>
+
+        <div class="rule-box">
+            <div class="num">📺</div>
+            <div class="content">
+                <div class="title">animation 版块</div>
+                <div class="desc" id="boardRuleAnimation">关于日本动画、美国动画、漫画的讨论。禁止引战、禁止剧透不预警、禁止无意义刷屏。</div>
+            </div>
+        </div>
+
+        <div class="rule-box">
+            <div class="num">🎮</div>
+            <div class="content">
+                <div class="title">videogames 版块</div>
+                <div class="desc" id="boardRuleVideogames">关于电子游戏、桌游、游戏文化的讨论。禁止剧透、禁止引战、禁止讨论盗版。</div>
+            </div>
+        </div>
+
+        <div class="rule-box">
+            <div class="num">🏛️</div>
+            <div class="content">
+                <div class="title">politics 版块</div>
+                <div class="desc" id="boardRulePolitics">关于政治、社会、历史的讨论。理性讨论、禁止人身攻击、禁止极端言论。</div>
+            </div>
+        </div>
+
+        <div class="rule-box">
+            <div class="num">😂</div>
+            <div class="content">
+                <div class="title">meme 版块</div>
+                <div class="desc" id="boardRuleMeme">关于迷因、梗图、网络文化的讨论。禁止低俗、禁止恶意刷屏。</div>
+            </div>
+        </div>
+
+        <div class="rule-box">
+            <div class="num">👻</div>
+            <div class="content">
+                <div class="title">horror 版块</div>
+                <div class="desc" id="boardRuleHorror">分享真实的、虚构的、都市传说类的恐怖故事。禁止过度血腥、禁止真实伤害他人。</div>
+            </div>
+        </div>
+
+        <div class="rule-box">
+            <div class="num">🚽</div>
+            <div class="content">
+                <div class="title">infotoilet 版块</div>
+                <div class="desc" id="boardRuleInfotoilet">荒诞、离谱、反套路、赛博精神病的内容集散地。保持荒诞、保持快乐、不要当真。</div>
+            </div>
+        </div>
+
+        <h3 id="punishmentTitle">⚖️ 违规处罚</h3>
+        <ul>
+            <li id="punish1"><strong>警告：</strong> 首次轻微违规，给予口头警告</li>
+            <li id="punish2"><strong>删帖：</strong> 违规内容将被删除，并记录违规行为</li>
+            <li id="punish3"><strong>禁言：</strong> 多次违规或严重违规，将被暂时禁言（1-7天）</li>
+            <li id="punish4"><strong>封禁：</strong> 严重违规或屡教不改，将被永久封禁</li>
+        </ul>
+
+        <h3 id="appealTitle">📩 申诉</h3>
+        <p id="appealText">如果您认为您的帖子被误删或账号被误封，请通过 <a href="contact.html" id="appealLink">联系我们</a> 页面提交申诉。</p>
+
+        <div style="border:1px solid #ccc; padding:15px; background:#f9f9f9; margin:15px 0;">
+            <p style="margin:0; font-size:13px; color:#666;">
+                <span id="lastUpdateLabel">最后更新</span>：<strong id="lastUpdateText">2026-07-26</strong>
+            </p>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== 底部 ===== -->
+    <div style="font-size:12px; color:#666; text-align:center;">
+        5vch &copy; 2026 &nbsp;|&nbsp;
+        <a href="about.html" id="aboutLink">关于</a> &nbsp;|&nbsp;
+        <a href="rules.html" id="rulesLink">版规</a> &nbsp;|&nbsp;
+        <a href="contact.html" id="contactLink">联系我们</a>
+        <br>
+        <span id="aiNotice">本站内容由AI自动审核，保障社区安全</span>
+    </div>
+
+    <script>
+        // ============================================================
+        //  独立语言包
+        // ============================================================
+
+        const LANG_PACK = {
+            'zh': {
+                'siteName': '5vch',
+                'rulesLabel': '版规',
+                'rulesBreadcrumb': '版规',
+                'home': '首页',
+                'login': '登录',
+                'register': '注册',
+                'welcome': '欢迎',
+                'logout': '退出',
+                'myHomepage': '我的主页',
+                'confirmLogout': '确定要退出登录吗？',
+                'langBtn': '🌐 语言 ▼',
+                'langZh': '中文 ✓',
+                'langEn': 'English',
+                'rulesTitle': '📋 社区版规',
+                'rulesIntro': '欢迎来到 5vch！为了维护良好的社区环境，请所有用户遵守以下规则。',
+                'summaryTitle': '📌 核心原则',
+                'summaryText': '尊重、理性、友善。违反规则将根据严重程度受到警告、删帖、封禁等处理。',
+                'generalTitle': '📌 通用规则',
+                'rule1Title': '尊重他人',
+                'rule1Desc': '禁止人身攻击、辱骂、歧视（种族、性别、宗教等）。文明交流，求同存异。',
+                'rule2Title': '理性讨论',
+                'rule2Desc': '鼓励理性讨论，反对恶意引战、钓鱼、带节奏。讨论时应基于事实和逻辑。',
+                'rule3Title': '禁止剧透',
+                'rule3Desc': '涉及剧透的内容请使用 【剧透预警】 标签或在标题中注明。尊重其他用户的观看体验。',
+                'rule4Title': '禁止灌水',
+                'rule4Desc': '禁止无意义刷屏、纯表情回复、重复发帖。请贡献有价值的讨论内容。',
+                'rule5Title': '禁止违法内容',
+                'rule5Desc': '禁止发布任何违法、违规、有害信息，包括但不限于：暴力、色情、赌博、毒品、恐怖主义相关内容。',
+                'rule6Title': '禁止侵犯隐私',
+                'rule6Desc': '禁止发布他人隐私信息（人肉搜索、电话、地址等）。保护每个人的隐私权。',
+                'boardRulesTitle': '📂 各版块规则',
+                'boardRuleAnimation': '关于日本动画、美国动画、漫画的讨论。禁止引战、禁止剧透不预警、禁止无意义刷屏。',
+                'boardRuleVideogames': '关于电子游戏、桌游、游戏文化的讨论。禁止剧透、禁止引战、禁止讨论盗版。',
+                'boardRulePolitics': '关于政治、社会、历史的讨论。理性讨论、禁止人身攻击、禁止极端言论。',
+                'boardRuleMeme': '关于迷因、梗图、网络文化的讨论。禁止低俗、禁止恶意刷屏。',
+                'boardRuleHorror': '分享真实的、虚构的、都市传说类的恐怖故事。禁止过度血腥、禁止真实伤害他人。',
+                'boardRuleInfotoilet': '荒诞、离谱、反套路、赛博精神病的内容集散地。保持荒诞、保持快乐、不要当真。',
+                'punishmentTitle': '⚖️ 违规处罚',
+                'punish1': '<strong>警告：</strong> 首次轻微违规，给予口头警告',
+                'punish2': '<strong>删帖：</strong> 违规内容将被删除，并记录违规行为',
+                'punish3': '<strong>禁言：</strong> 多次违规或严重违规，将被暂时禁言（1-7天）',
+                'punish4': '<strong>封禁：</strong> 严重违规或屡教不改，将被永久封禁',
+                'appealTitle': '📩 申诉',
+                'appealText': '如果您认为您的帖子被误删或账号被误封，请通过 联系我们 页面提交申诉。',
+                'appealLink': '联系我们',
+                'lastUpdateLabel': '最后更新',
+                'lastUpdateText': '2026-07-26',
+                'about': '关于',
+                'rules': '版规',
+                'contact': '联系我们',
+                'aiNotice': '本站内容由AI自动审核，保障社区安全'
+            },
+            'en': {
+                'siteName': '5vch',
+                'rulesLabel': 'Rules',
+                'rulesBreadcrumb': 'Rules',
+                'home': 'Home',
+                'login': 'Login',
+                'register': 'Register',
+                'welcome': 'Welcome',
+                'logout': 'Logout',
+                'myHomepage': 'My Homepage',
+                'confirmLogout': 'Are you sure you want to logout?',
+                'langBtn': '🌐 Language ▼',
+                'langZh': '中文',
+                'langEn': 'English ✓',
+                'rulesTitle': '📋 Community Rules',
+                'rulesIntro': 'Welcome to 5vch! To maintain a healthy community environment, all users must follow these rules.',
+                'summaryTitle': '📌 Core Principles',
+                'summaryText': 'Respect, rationality, and kindness. Violations will result in warnings, post deletion, or bans depending on severity.',
+                'generalTitle': '📌 General Rules',
+                'rule1Title': 'Respect Others',
+                'rule1Desc': 'No personal attacks, insults, or discrimination (race, gender, religion, etc.). Communicate civilly and respect differences.',
+                'rule2Title': 'Rational Discussion',
+                'rule2Desc': 'Encourage rational discussion. No trolling, baiting, or manipulation. Base arguments on facts and logic.',
+                'rule3Title': 'No Spoilers',
+                'rule3Desc': 'Use the 【Spoiler Warning】 tag or indicate in the title for spoiler content. Respect others\' viewing experience.',
+                'rule4Title': 'No Spam',
+                'rule4Desc': 'No meaningless spamming, emoji-only replies, or duplicate posts. Contribute valuable content.',
+                'rule5Title': 'No Illegal Content',
+                'rule5Desc': 'No illegal, harmful, or prohibited content, including but not limited to: violence, pornography, gambling, drugs, terrorism.',
+                'rule6Title': 'No Privacy Violation',
+                'rule6Desc': 'No posting of others\' private information (doxxing, phone numbers, addresses, etc.). Protect everyone\'s privacy.',
+                'boardRulesTitle': '📂 Board-Specific Rules',
+                'boardRuleAnimation': 'Discussions about Japanese anime, American animation, and comics. No trolling, no untagged spoilers, no spam.',
+                'boardRuleVideogames': 'Discussions about video games, board games, and gaming culture. No spoilers, no trolling, no piracy discussion.',
+                'boardRulePolitics': 'Discussions about politics, society, and history. Rational discussion, no personal attacks, no extreme言论.',
+                'boardRuleMeme': 'Discussions about memes, internet culture, and viral content. No NSFW, no spam.',
+                'boardRuleHorror': 'Share true horror stories, urban legends, and creepypasta. No excessive gore, no real harm to others.',
+                'boardRuleInfotoilet': 'A collection of absurd, surreal, and cyberpunk content. Stay absurd, stay happy, don\'t take it too seriously.',
+                'punishmentTitle': '⚖️ Penalties',
+                'punish1': '<strong>Warning:</strong> Verbal warning for first minor violation',
+                'punish2': '<strong>Post Deletion:</strong> Violating content removed and violation recorded',
+                'punish3': '<strong>Mute:</strong> Temporary mute (1-7 days) for repeated or serious violations',
+                'punish4': '<strong>Ban:</strong> Permanent ban for severe or repeated violations',
+                'appealTitle': '📩 Appeal',
+                'appealText': 'If you believe your post was wrongfully deleted or your account was wrongfully banned, please submit an appeal via the Contact page.',
+                'appealLink': 'Contact',
+                'lastUpdateLabel': 'Last Updated',
+                'lastUpdateText': '2026-07-26',
+                'about': 'About',
+                'rules': 'Rules',
+                'contact': 'Contact',
+                'aiNotice': 'Content is AI-moderated for community safety'
+            }
+        };
+
+        // ============================================================
+        //  语言切换核心
+        // ============================================================
+
+        function getLang() {
+            let lang = localStorage.getItem('5vch_lang');
+            if (!lang || !LANG_PACK[lang]) {
+                const browserLang = navigator.language || navigator.userLanguage;
+                lang = browserLang.startsWith('en') ? 'en' : 'zh';
+                localStorage.setItem('5vch_lang', lang);
+            }
+            return lang;
+        }
+
+        function switchLang(lang) {
+            if (LANG_PACK[lang]) {
+                localStorage.setItem('5vch_lang', lang);
+                window.location.reload();
+            }
+        }
+
+        function _(key) {
+            const lang = getLang();
+            return LANG_PACK[lang][key] || key;
+        }
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('langMenu');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+            }
+        }
+
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function applyTranslation() {
+            const currentLang = getLang();
+
+            const langZh = document.getElementById('langZh');
+            const langEn = document.getElementById('langEn');
+            if (langZh) {
+                langZh.textContent = currentLang === 'zh' ? '中文 ✓' : '中文';
+                langZh.style.fontWeight = currentLang === 'zh' ? 'bold' : 'normal';
+            }
+            if (langEn) {
+                langEn.textContent = currentLang === 'en' ? 'English ✓' : 'English';
+                langEn.style.fontWeight = currentLang === 'en' ? 'bold' : 'normal';
+            }
+
+            safeSetText('siteName', _('siteName'));
+            safeSetText('rulesLabel', _('rulesLabel'));
+            safeSetText('rulesBreadcrumb', _('rulesBreadcrumb'));
+            safeSetText('homeLink', _('home'));
+            safeSetText('langBtn', _('langBtn'));
+
+            safeSetText('rulesTitle', _('rulesTitle'));
+            safeSetText('rulesIntro', _('rulesIntro'));
+            safeSetText('summaryTitle', _('summaryTitle'));
+            safeSetText('summaryText', _('summaryText'));
+            safeSetText('generalTitle', _('generalTitle'));
+
+            safeSetText('rule1Title', _('rule1Title'));
+            safeSetText('rule1Desc', _('rule1Desc'));
+            safeSetText('rule2Title', _('rule2Title'));
+            safeSetText('rule2Desc', _('rule2Desc'));
+            safeSetText('rule3Title', _('rule3Title'));
+            safeSetText('rule3Desc', _('rule3Desc'));
+            safeSetText('rule4Title', _('rule4Title'));
+            safeSetText('rule4Desc', _('rule4Desc'));
+            safeSetText('rule5Title', _('rule5Title'));
+            safeSetText('rule5Desc', _('rule5Desc'));
+            safeSetText('rule6Title', _('rule6Title'));
+            safeSetText('rule6Desc', _('rule6Desc'));
+
+            safeSetText('boardRulesTitle', _('boardRulesTitle'));
+            safeSetText('boardRuleAnimation', _('boardRuleAnimation'));
+            safeSetText('boardRuleVideogames', _('boardRuleVideogames'));
+            safeSetText('boardRulePolitics', _('boardRulePolitics'));
+            safeSetText('boardRuleMeme', _('boardRuleMeme'));
+            safeSetText('boardRuleHorror', _('boardRuleHorror'));
+            safeSetText('boardRuleInfotoilet', _('boardRuleInfotoilet'));
+
+            safeSetText('punishmentTitle', _('punishmentTitle'));
+            // 处罚列表用 innerHTML
+            const punishList = document.getElementById('punishList');
+            if (punishList) {
+                punishList.innerHTML = `
+                    <li>${_('punish1')}</li>
+                    <li>${_('punish2')}</li>
+                    <li>${_('punish3')}</li>
+                    <li>${_('punish4')}</li>
+                `;
+            }
+
+            safeSetText('appealTitle', _('appealTitle'));
+            safeSetText('appealText', _('appealText'));
+            safeSetText('appealLink', _('appealLink'));
+
+            safeSetText('lastUpdateLabel', _('lastUpdateLabel'));
+            safeSetText('lastUpdateText', _('lastUpdateText'));
+
+            safeSetText('aboutLink', _('about'));
+            safeSetText('rulesLink', _('rules'));
+            safeSetText('contactLink', _('contact'));
+            safeSetText('aiNotice', _('aiNotice'));
+
+            renderUserNav();
+        }
+
+        // ============================================================
+        //  用户导航
+        // ============================================================
+
+        function getCurrentUser() {
+            try {
+                const data = localStorage.getItem('5vch_user');
+                return data ? JSON.parse(data) : null;
+            } catch { return null; }
+        }
+
+        function renderUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!nav) return;
+            const user = getCurrentUser();
+            if (user && user.loggedIn) {
+                nav.innerHTML = `
+                    <span style="font-size:14px;">${_('welcome')}，<b>${user.username}</b></span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="user.html">${_('myHomepage')}</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" onclick="logoutUser(); return false;">${_('logout')}</a>
+                `;
+            } else {
+                nav.innerHTML = `<a href="login.html">${_('login')}</a> | <a href="register.html">${_('register')}</a>`;
+            }
+        }
+
+        async function logoutUser() {
+            if (confirm(_('confirmLogout'))) {
+                localStorage.removeItem('5vch_session');
+                localStorage.removeItem('5vch_user');
+                if (typeof DB !== 'undefined' && DB.logout) {
+                    await DB.logout();
+                }
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+
+        window.onload = function () {
+            applyTranslation();
+
+            document.addEventListener('click', function (e) {
+                const menu = document.getElementById('langMenu');
+                const btn = e.target.closest('button');
+                if (btn && btn.id === 'langBtn') return;
+                if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+            });
+
+            console.log('✅ rules.html 加载完成');
+        };
+    </script>
+</body>
+
+</html>
