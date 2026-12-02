@@ -43,3 +43,59 @@ Static data (boards, categories) lives in `data.js`.
 2. Open `index.html` in your browser
 
 There are no accounts on first use. Go to the **Register** page to create one, or run this in the browser console:
+
+DB.register('admin', '123456')
+
+
+Then log in with `admin / 123456`.
+
+---
+
+## File Overview
+
+- *index.html* homepage
+- *login.html* login
+- *register.html* register
+- *post_detail.html* post detail and replies
+- *user.html* user profile
+- *options.html* user settings
+- *board.html* board list
+- *db.js* local data layer
+- *data.js* static board and category data
+
+---
+
+## About the Data
+
+Data is currently stored in the browser's *localStorage*. **Clearing browser data will erase everything.**
+
+Data is **not shared** across browsers or devices yet. Multi-device sync will come with the **Python backend**.
+
+---
+
+## Roadmap
+
+- Add a real **Python API and database**
+- Support **multi-device sync**
+- Attachment uploads
+- More complete permission management
+
+---
+
+## Contributing
+
+This project is still early, and any kind of contribution is welcome.
+
+You can **Fork** it and change the style or features to your liking; a **Star** is also much appreciated.
+
+Have an idea or a question? Feel free to open an Issue or submit a Pull Request.
+
+---
+
+## License
+
+This project is for learning and exchange purposes only.
+
+---
+
+*5vch © 2026*
